@@ -119,6 +119,14 @@ v2 research (freshest first):
   edge-centric local-flow representation. Partially landed
   (`python/flux_v2/edge_features.py`, `edge_flow.py`, `--model edge` in
   `train_v2.py`); a full PPO win against `sum` has not yet shipped.
+- [[topics/v2-ppo-vs-solver-gap|v2-ppo-vs-solver-gap]] — diagnosis of
+  why learned policies haven't beaten `lightning_sum`: action-surface
+  mismatch, 3-hop GCN vs 16-hop solver horizon, shallow reward-shape
+  operating point, decision-horizon vs terminal-reward, and the
+  symmetric self-play aggression attractor. Ranks Q1's three open
+  sub-bullets and names the highest-leverage move (edge-voting head +
+  sum aggregation + `lightning_sum_long` distillation + curriculum,
+  HIDDEN held at 32).
 - [[topics/regen-flow-vs-transfer-flow|regen-flow-vs-transfer-flow]] —
   side-by-side mechanics of the two v1 rulesets (sender-bleed +
   asymmetric attack bonus vs sender forfeits regen + symmetric damage

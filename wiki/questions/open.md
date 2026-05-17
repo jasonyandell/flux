@@ -8,28 +8,36 @@ status: active
 
 ## Open (v2 frontier)
 
-### Can a learned policy beat `lightning_sum` / `wave_long` under big-bag rules?
+### Can a learned policy beat `lightning_sum` / `wave_long` under big-bag rules? (sub-bullets ranked 2026-05-16; empirical answer still open)
 
-As of 2026-05-15 it has not. Architectural variants tried:
+As of 2026-05-15 it has not. See
+[[../topics/v2-ppo-vs-solver-gap|v2-ppo-vs-solver-gap]] for the
+diagnosis — five mechanisms behind the gap (action surface
+mismatch, receptive-field mismatch with the solver's 16-hop horizon,
+reward-shape sensitivity around a shallow operating point, decision-
+horizon mismatch with terminal reward, symmetric self-play
+aggression attractor) — and the resulting ranking of the three open
+sub-bullets:
 
-- PPO + GCN with node-centric Set/Clear actions
-  ([[../decisions/ppo-gnn|ppo-gnn]],
-  [[../topics/v2-training-runs|v2-training-runs]]).
-- PPO with the attention head from `lightning_attn` —
-  ([[../topics/v2-edge-loop-emergence|v2-edge-loop-emergence]]), abandoned
-  after losing decisively (see
-  [[../topics/v2-overnight-research|v2-overnight-research]]).
+1. **Edge-voting policy with sum aggregation +
+   `lightning_sum_long` distillation + curriculum** — highest
+   leverage. Addresses mechanisms 1, 2, 4 simultaneously. The
+   `[[../topics/v2-edge-voting-policy|v2-edge-voting-policy]]` spec
+   already names the surface; the aggregator choice should be sum or
+   mean, not attention or max, per
+   [[../topics/v2-aggregator-gamma-mechanism|v2-aggregator-gamma-mechanism]].
+2. **Curriculum (`bfs` → `lightning` → `lightning_sum`)** — medium
+   leverage. Addresses mechanism 5 by replacing symmetric self-play
+   with a fixed-opponent ladder; sidesteps the SET-spam attractor.
+3. **More PPO capacity (HIDDEN=64)** — low / negative leverage.
+   Empirically collapsed into SET-everything in <5 iters across two
+   runs. Capacity on top of a wrong action surface is anti-helpful.
 
-Open lines:
-
-- The proposed edge-voting policy
-  ([[../topics/v2-edge-voting-policy|v2-edge-voting-policy]]) — does
-  per-edge logit aggregation with visibility normalization close the gap
-  where node-centric Set/Clear couldn't?
-- Curriculum (`bfs` → `lightning` → `lightning_sum`) instead of mixed-seat
-  self-play that satisfies on parity rather than dominance.
-- More PPO capacity (e.g. HIDDEN=64) plus longer training (1000+ iters,
-  entropy 0.01 → 0.001).
+The fair-bar empirical test is matched-pair big-bag vs
+`lightning_sum` (γ=0.85), not against the current ranking-topper
+`lightning_sum_throttled` (which is a temporal-layer property and
+needs a slow-recurrent manager on top of the spatial head — see
+[[../topics/v2-temporal-strategy|v2-temporal-strategy]]).
 
 ### Is `wave_long`'s gating doing anything, or is `sum_long` the simpler win?
 

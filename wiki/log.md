@@ -469,6 +469,14 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | research Q1: PPO-vs-solver gap diagnosis + open-sub-bullet ranking]
+
+**Touched pages:** [[topics/v2-ppo-vs-solver-gap]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-ppo-vs-solver-gap]] — diagnosis of why no learned policy has beaten `lightning_sum` on v2. Five mechanisms (action-surface mismatch, receptive-field mismatch with the solver's 16-hop horizon, shallow reward-shape operating point with named coefficient cliffs, decision-horizon vs terminal-reward at γ=0.99, symmetric self-play aggression attractor) drawn from the empirical record in [[topics/v2-training-runs]]. Ranks Q1's three open sub-bullets: (1) edge-voting policy + sum aggregation + `lightning_sum_long` distillation + curriculum is the highest-leverage path because it addresses mechanisms 1, 2, 4 simultaneously; (2) curriculum alone addresses mechanism 5 but leaves the surface bottleneck; (3) HIDDEN=64 is low/negative leverage — empirically collapsed twice into SET-everything. Recommends keeping the `v2-killer-tuned` reward stack unchanged.
+**Updated:** [[questions/open]] folds the ranking into Q1's body and names the fair empirical bar (matched-pair vs `lightning_sum` γ=0.85, not the temporal-layer top solver). [[index]] links the new page.
+**Retired:** none.
+**Questions opened:** three sub-questions enumerated in the new page (aggregation choice inside the edge-voting head; `lightning_sum_throttled` as distillation target; league-play vs curriculum as the fix for the symmetric-aggression attractor).
+
 ## [2026-05-16 | workspace | research Q4: structural analysis of regen-flow vs transfer-flow]
 
 **Touched pages:** [[topics/regen-flow-vs-transfer-flow]] [[questions/open]] [[index]] [[log]]
