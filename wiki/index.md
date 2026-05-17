@@ -92,6 +92,14 @@ v2 research (freshest first):
   ML-scientist synthesis of where learning can most plausibly improve v2:
   solver distillation, residual policies, edge-aware auxiliary learning, and
   matched-pair preference data.
+- [[topics/v2-aggregator-gamma-mechanism|v2-aggregator-gamma-mechanism]] —
+  closed-form answer to "why γ=0.94 helps `sum` and hurts `max`": `sum`
+  is value iteration in `(+, ×)` (smooth, SNR ∝ √reach), `max` is value
+  iteration in tropical `(max, ×)` (single-winner argmax that goes brittle
+  as γ flattens the discount). Lifts to a design principle —
+  *aggregator semantics constrain useful γ regimes* — with four
+  matched-pair falsifiers still open (softmax-temperature sweep, `min`
+  aggregator, `sum_pw` γ-sensitivity, stalemate-rate monotonicity).
 - [[topics/v2-overnight-research|v2-overnight-research]] — autonomous
   overnight matched-pair tournaments (2026-05-15), replayed on fixed code
   with 308 to 924 boards a pair (2026-12-26). **Current ranking:

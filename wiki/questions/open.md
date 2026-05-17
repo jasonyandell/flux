@@ -38,15 +38,38 @@ top of γ=0.94 the gate is a handicap: it goes 0–15 against the same view
 without it, of 308 boards. Alone it goes 0–5 against plain `sum`, too few to
 say. The long view does the work: 65–14 of 924. Larger boards (R=25+) are open.
 
-### Why does γ=0.94 help `sum` and hurt `max`?
+### Why does γ=0.94 help `sum` and hurt `max`? (mechanism resolved 2026-05-16; transferability open)
 
 Both halves held up on 2026-12-26: γ=0.94 against γ=0.85 wins 65–14 of 924
-boards for `sum` and 1–48 of 308 for `max`. The proposed mechanism is
-"integrating aggregators
-benefit from longer reach because all far-off contributions enrich the
-signal; max picks one term, so longer reach just adds distracting noise."
-The generalisation — *aggregator semantics constrain useful hyperparameter
-regimes* — is the open testable principle for future solver design.
+boards for `sum` and 1–48 of 308 for `max`.
+
+**Mechanism resolved.**
+[[../topics/v2-aggregator-gamma-mechanism|v2-aggregator-gamma-mechanism]]
+writes out the kernel math: `sum` is value iteration in the standard
+`(+ , ×)` semiring (a discounted random-walk Green's function, smooth,
+SNR ∝ √reach) and `max` is value iteration in the tropical `(max, ×)`
+semiring (a discounted shortest-path with a single-winner argmax that
+becomes brittle as γ flattens the near/far discount gap). γ↑ recruits
+more contributors for `sum` (signal averages, noise cancels) while it
+only flattens the single existing term for `max` (no averaging, basin
+boundaries shift, direction thrashes). The closed-form fixed points
+make the asymmetry algebraic, not empirical luck.
+
+**Open: transferability of the design principle.** The generalisation
+"aggregator semantics constrain which γ regimes are useful" produces
+falsifiers that have not yet been run:
+
+- `sum_pw(γ=0.94)` > `sum_pw(γ=0.85)` by a similar margin to `sum`
+  (pressure-weighting changes `P`, not the semiring).
+- A `softmax-with-temperature-τ` aggregator's γ-sensitivity should
+  flip sign as τ moves from max-like to sum-like.
+- A `min` aggregator should behave like `max` w.r.t. γ — long γ is
+  brittle because it's still a single-winner operator.
+- Higher γ at integrating aggregators should monotonically increase
+  stalemate rate (already directionally visible at γ=0.96 in exp 26).
+
+The softmax-temperature and min predictions are the cleanest — they
+vary the aggregator while holding everything else fixed.
 
 ### Is the regen-flow ruleset materially better for emergence?
 

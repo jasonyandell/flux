@@ -469,6 +469,14 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | research Q3: kernel-math answer for γ=0.94 helping sum and hurting max]
+
+**Touched pages:** [[topics/v2-aggregator-gamma-mechanism]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-aggregator-gamma-mechanism]] — closed-form Bellman fixed points for the `sum` and `max` kernels in `python/flux_v2/solver_vec.py`. `sum` is value iteration in the `(+, ×)` semiring (discounted random-walk Green's function `(I - γP)^{-1} r`, smooth, SNR ∝ √reach); `max` is value iteration in the tropical `(max, ×)` semiring (`pot* = max_d γ^{dist(c,d)} intrinsic[d]`, single-winner argmax that becomes brittle as γ flattens the near/far gap). Math is mechanism: γ↑ recruits more contributors for `sum` (signal averages, noise cancels) but only flattens the single existing term for `max` (no averaging, basin boundaries shift, direction thrashes). Lifts to a transferable design principle — *aggregator semantics constrain which γ regimes are useful* — with four concrete matched-pair falsifiers (softmax-temperature sweep, `min` aggregator, `sum_pw` γ-sensitivity, stalemate-rate monotonicity).
+**Updated:** [[questions/open]] folds the question's "mechanism resolved" half into the answer, keeps the transferability predictions explicitly open. [[index]] links the new page from the v2 research route map.
+**Retired:** none.
+**Questions opened:** four falsifier matched-pair tournaments enumerated in the new page; none have been run yet.
+
 ## [2026-05-16 | workspace | v2 ML gameplay opportunities synthesis]
 
 **Touched pages:** [[topics/v2-ml-gameplay-opportunities]] [[index]] [[log]]
