@@ -39,12 +39,44 @@ The fair-bar empirical test is matched-pair big-bag vs
 needs a slow-recurrent manager on top of the spatial head — see
 [[../topics/v2-temporal-strategy|v2-temporal-strategy]]).
 
-### Is `wave_long`'s gating doing anything, or is `sum_long` the simpler win?
+### Is `wave_long`'s gating doing anything, or is `sum_long` the simpler win? (mechanism resolved 2026-05-16; R=20 replayed 2026-12-26; R=25+ open)
 
 `sum_long` is the simpler and better player at R=20 (replayed 2026-12-26). On
 top of γ=0.94 the gate is a handicap: it goes 0–15 against the same view
 without it, of 308 boards. Alone it goes 0–5 against plain `sum`, too few to
 say. The long view does the work: 65–14 of 924. Larger boards (R=25+) are open.
+
+**Mechanism resolved — null is predicted, not coincidental.** The wave
+gate is a *temporal* modulation (per-cell threshold on strength) while
+`sum_long` (γ↑) and `lightning_sum_throttled` are *spatial*
+modulations (kernel width / output cap). `sum` aggregation is
+integrative over both space and time, so per-cell temporal phase
+shifts wash out downstream; per-cell spatial changes (different
+neighbours contribute, or different outflows fire) survive. See
+[[../topics/v2-wave-gate-temporal-null|v2-wave-gate-temporal-null]]
+for the kernel-level walk-through and a family-claim:
+
+> Integrative aggregators are invariant to per-source temporal phase
+> shifts. They are *not* invariant to changes in which sources
+> contribute.
+
+This predicts a null replication at R=25 and explains the asymmetric
+empirical record:
+- `sum_wave` vs `sum`: 0/0 coherent (temporal, null).
+- `sum_long` vs `sum`: 5/6 coherent (spatial — wider kernel).
+- `throttled-sum` vs `sum`: 9/9 coherent at p≈0.004 (spatial — fewer
+  outflows, different per-edge throughput; see
+  [[../topics/v2-temporal-strategy|v2-temporal-strategy]]).
+- `max_wave` vs `max`: measurable effect (gate matters because max
+  picks one term — temporal invariance does not hold).
+
+**Open: replication and one orthogonality test.** Predictions 1-4 in
+[[../topics/v2-wave-gate-temporal-null|v2-wave-gate-temporal-null]]
+enumerate the falsifiers — `sum_wave` vs `sum` at R=25 with ≥20
+matched pairs, `max_wave` vs `max` at the same protocol, a pure
+random-jitter perturbation on `sum`, and a synchronized "fire-on-even-
+ticks" schedule. Predictions 3 and 4 are the cleanest because they
+isolate per-source timing noise from correlated global timing.
 
 ### Why does γ=0.94 help `sum` and hurt `max`? (mechanism resolved 2026-05-16; transferability open)
 

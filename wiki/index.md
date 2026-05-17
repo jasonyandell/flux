@@ -119,6 +119,16 @@ v2 research (freshest first):
   edge-centric local-flow representation. Partially landed
   (`python/flux_v2/edge_features.py`, `edge_flow.py`, `--model edge` in
   `train_v2.py`); a full PPO win against `sum` has not yet shipped.
+- [[topics/v2-wave-gate-temporal-null|v2-wave-gate-temporal-null]] —
+  why the 60%-MAX wave gate (`sum_wave`, `wave_long`) is null vs
+  `sum`: the gate is a *temporal* per-cell delay, and `sum`
+  aggregation integrates over time so phase shifts wash out
+  downstream. The `sum_long` (γ↑) and `throttled-sum` wins are
+  *spatial*. Lifts to a family-claim — integrative aggregators are
+  invariant to per-source temporal phase but not to changes in which
+  sources contribute — and predicts the R=25 replication will stay
+  null. Cross-references [[v2-aggregator-gamma-mechanism]] and
+  [[v2-temporal-strategy]].
 - [[topics/v2-ppo-vs-solver-gap|v2-ppo-vs-solver-gap]] — diagnosis of
   why learned policies haven't beaten `lightning_sum`: action-surface
   mismatch, 3-hop GCN vs 16-hop solver horizon, shallow reward-shape

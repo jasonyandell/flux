@@ -469,6 +469,14 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | research Q2: wave gate is temporal-null under sum aggregation]
+
+**Touched pages:** [[topics/v2-wave-gate-temporal-null]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-wave-gate-temporal-null]] — kernel-level mechanism for why exp 25's 0/0 coherent finding (`sum_wave` vs `sum`) is predicted rather than coincidental. The wave gate is a *temporal* per-cell modulation (zero `desired` when `strength < 0.6 · MAX`); `sum_long` (γ↑) and `lightning_sum_throttled` are *spatial* (kernel width, output cap). Sum aggregation is integrative over both space and time, so per-source temporal phase shifts wash out downstream while per-source spatial changes (different neighbours contribute, different outflows fire) survive. Lifts to a family-claim: integrative aggregators are invariant to per-source temporal phase but not to correlated timing changes. Predicts (a) R=25 replication of the null, (b) `max_wave` *is* measurable (max picks one term, no temporal invariance), (c) random per-cell timing jitter on sum is null, (d) synchronized global timing on sum is negative (consistent with `lightning_pulse` losing 0-19 vs sum).
+**Updated:** [[questions/open]] folds the mechanism into Q2's body and points at the four falsifier predictions. [[index]] links the new page.
+**Retired:** none.
+**Questions opened:** four matched-pair predictions enumerated in the new page; none have been run yet.
+
 ## [2026-05-16 | workspace | research Q1: PPO-vs-solver gap diagnosis + open-sub-bullet ranking]
 
 **Touched pages:** [[topics/v2-ppo-vs-solver-gap]] [[questions/open]] [[index]] [[log]]
