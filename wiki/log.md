@@ -469,6 +469,10 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | open-questions research loop standing down]
+
+All 4 open questions in [[questions/open]] now have substantive answers in published topic pages — [[topics/v2-aggregator-gamma-mechanism]] (Q3), [[topics/regen-flow-vs-transfer-flow]] (Q4), [[topics/v2-ppo-vs-solver-gap]] (Q1), and [[topics/v2-wave-gate-temporal-null]] (Q2). The recurring 5-min cron driving the loop is being deleted. Each iteration committed to its own worktree branch (`worktree-wiki-research-q3-gamma`, `worktree-wiki-research-iter-q4`, `worktree-wiki-research-iter-q1`, `worktree-wiki-research-iter-q2`) so the user can review and merge independently; this stand-down entry lives on `worktree-wiki-research-standdown`.
+
 ## [2026-05-16 | workspace | research Q2: wave gate is temporal-null under sum aggregation]
 
 **Touched pages:** [[topics/v2-wave-gate-temporal-null]] [[questions/open]] [[index]] [[log]]
