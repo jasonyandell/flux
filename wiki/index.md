@@ -119,6 +119,13 @@ v2 research (freshest first):
   edge-centric local-flow representation. Partially landed
   (`python/flux_v2/edge_features.py`, `edge_flow.py`, `--model edge` in
   `train_v2.py`); a full PPO win against `sum` has not yet shipped.
+- [[topics/regen-flow-vs-transfer-flow|regen-flow-vs-transfer-flow]] —
+  side-by-side mechanics of the two v1 rulesets (sender-bleed +
+  asymmetric attack bonus vs sender forfeits regen + symmetric damage
+  + passthrough relays). Loop / defence / big-cell economics, four
+  named predictions about emergence, and the three cheap experiments
+  needed to actually decide which ruleset is a better PPO training
+  surface.
 
 ### Decisions
 

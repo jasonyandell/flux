@@ -469,6 +469,14 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | research Q4: structural analysis of regen-flow vs transfer-flow]
+
+**Touched pages:** [[topics/regen-flow-vs-transfer-flow]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/regen-flow-vs-transfer-flow]] — wiki-research-only structural comparison of the two v1 rulesets. Side-by-side rule statements (`python/flux/step.py` vs `python/flux/step_regen.py`), loop / defence / big-cell economics, and four named predictions: (1) regen-flow PPO learns chain behaviour faster under matched compute (passthrough relays simplify credit assignment); (2) transfer-flow tournaments stalemate less and finish faster (attack bonus burns indecision); (3) regen-flow loops persist for hundreds of ticks vs tens of ticks for transfer-flow; (4) `lightning_sum` is a relatively better fit for regen-flow while `bfs` / `lightning_max` favour transfer-flow. The page enumerates the three cheap experiments (matched PPO learning-curve A/B, algorithmic-solver tournament across rulesets, solver-vocabulary diff) needed to decide the question. Implementation surface for all three already exists (`--ruleset` flag in `train_ppo.py`, both step paths, ruleset-tagged replays); the blocker is tournament runs, not code.
+**Updated:** [[questions/open]] now points at the analysis and lists the predictions as the decidable parts of the question (empirical answer still open). [[index]] links the new page from the v2 research route map.
+**Retired:** none.
+**Questions opened:** four matched-pair predictions enumerated in the new page; none have been run yet.
+
 ## [2026-05-16 | workspace | research Q3: kernel-math answer for γ=0.94 helping sum and hurting max]
 
 **Touched pages:** [[topics/v2-aggregator-gamma-mechanism]] [[questions/open]] [[index]] [[log]]

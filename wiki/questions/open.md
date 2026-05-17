@@ -71,14 +71,36 @@ falsifiers that have not yet been run:
 The softmax-temperature and min predictions are the cleanest — they
 vary the aggregator while holding everything else fixed.
 
-### Is the regen-flow ruleset materially better for emergence?
+### Is the regen-flow ruleset materially better for emergence? (structural analysis 2026-05-16; empirical answer still open)
 
-[[../decisions/regen-flow-rules|regen-flow-rules]] is alive as a parallel
-ruleset (sender has no health cost; damage is symmetric; linear regen
-scaling; deterministic capture). No head-to-head against the transfer-flow
-ruleset under big-bag has been recorded. Open: does either ruleset
-produce more legible emergent behavior, and which is the better learning
-target for PPO?
+**Structural analysis published.** See
+[[../topics/regen-flow-vs-transfer-flow|regen-flow-vs-transfer-flow]]
+for the side-by-side mechanics, loop / defence / big-cell economics
+under each ruleset, and four named predictions:
+
+1. regen-flow PPO learns chain behaviour faster than transfer-flow
+   PPO under matched compute + reward shape (passthrough relays make
+   "send into a sending neighbour" a one-step credit-assignment
+   problem).
+2. transfer-flow tournaments stalemate less and finish faster at
+   equal board size (attack bonus burns indecision; symmetric damage
+   rewards stand-off).
+3. regen-flow friendly loops persist for hundreds of ticks;
+   transfer-flow loops dissolve within tens of ticks.
+4. `lightning_sum` is a better fit for regen-flow than for
+   transfer-flow under matched-pair big-bag; `bfs` and
+   `lightning_max` are relatively stronger under transfer-flow.
+
+Prediction 4 is the actionable one for the v2 PPO programme: if it
+holds, regen-flow is the better PPO training surface. The page also
+enumerates the three cheap experiments (PPO learning-curve A/B,
+algorithmic-solver tournament across rulesets, solver-vocabulary
+diff) needed to decide the question.
+
+**Empirical answer still open** — none of those experiments have run
+yet. The `--ruleset` flag in `train_ppo.py`, both step paths, and
+ruleset-tagged replays already exist; the blocker is tournament
+runs, not code.
 
 ## Closed / answered
 
