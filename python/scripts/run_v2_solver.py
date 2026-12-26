@@ -15,6 +15,7 @@ opponent.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -277,49 +278,36 @@ SOLVERS = {
 
 
 # ---------------------------------------------------------------------------
-# Evolved champions (beat-the-solver plan, Rings 0/1). Registered so Todd's
-# eval_solvers.py can run them under the official matched-pair protocol.
-# Genomes are lazy-loaded from the evolve checkpoint JSON on first call, so a
-# missing checkpoint only errors if that solver is actually requested.
+# Evolved players (beat-the-solver plan). Their genomes are in the repo
+# (flux_v2/evolved.json), so the same name is the same player on every machine
+# and a new evolution run cannot change it.
 # ---------------------------------------------------------------------------
 
-# REPO_ROOT is defined further down; derive the path independently so this
-# block doesn't depend on definition order.
 _EVOLVE_CKPT_DIR = Path(__file__).resolve().parents[2] / "python" / "checkpoints" / "evolve"
 _evolve_cache: dict = {}
 
 
-def _load_evolved(ring: int, path: Path):
-    key = str(path)
-    fn = _evolve_cache.get(key)
-    if fn is None:
-        import json as _json
+def _maker_for_ring(ring: int):
+    from flux_v2.ring1 import make_field2_solver, make_field_solver
 
-        from flux_v2.ring1 import make_field_solver
-
-        from scripts.evolve_champion import make_ring0_solver
-
-        blob = _json.loads(path.read_text())
-        if int(blob["ring"]) != ring:
-            raise ValueError(f"{path} is ring {blob['ring']}, expected {ring}")
-        vec = np.array(blob["best_vector"], dtype=np.float64)
-        maker = make_ring0_solver if ring == 0 else make_field_solver
-        fn = maker(vec)
-        _evolve_cache[key] = fn
-    return fn
+    from scripts.evolve_champion import make_ring0_solver
+    return {0: make_ring0_solver, 1: make_field_solver, 2: make_field2_solver}[int(ring)]
 
 
-def _make_evolved_solver(ring: int, filename: str):
-    path = _EVOLVE_CKPT_DIR / filename
-
+def _make_evolved_solver(name: str, ring: int, genome: dict):
     def _solver(state, seat, rng=None):
-        return _load_evolved(ring, path)(state, seat, rng=rng)
+        fn = _evolve_cache.get(name)
+        if fn is None:
+            fn = _maker_for_ring(ring)(np.array(list(genome.values()), dtype=np.float64))
+            _evolve_cache[name] = fn
+        return fn(state, seat, rng=rng)
 
     return _solver
 
 
-SOLVERS["evolve_r0"] = _make_evolved_solver(0, "ring0.json")
-SOLVERS["evolve_r1"] = _make_evolved_solver(1, "ring1.json")
+for _name, _player in json.loads(
+        (Path(__file__).resolve().parents[1] / "flux_v2" / "evolved.json").read_text()).items():
+    SOLVERS[_name] = _make_evolved_solver(_name, _player["ring"], _player["genome"])
 
 
 # ---------------------------------------------------------------------------
@@ -330,13 +318,6 @@ SOLVERS["evolve_r1"] = _make_evolved_solver(1, "ring1.json")
 # as Todd opponents AND as evolution opponents (the league). Fully defensive:
 # a malformed file is skipped, never breaking import or any eval.
 # ---------------------------------------------------------------------------
-
-def _maker_for_ring(ring: int):
-    from flux_v2.ring1 import make_field2_solver, make_field_solver
-
-    from scripts.evolve_champion import make_ring0_solver
-    return {0: make_ring0_solver, 1: make_field_solver, 2: make_field2_solver}[int(ring)]
-
 
 def _make_promoted_solver(path: Path):
     def _solver(state, seat, rng=None):
