@@ -2,7 +2,7 @@
 title: flux
 kind: entity
 first_seen: bootstrap
-last_updated: workspace
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -60,11 +60,11 @@ Active threads:
   variants. All live in `python/flux_v2/solver_lightning.py` and are
   registered in `python/scripts/run_v2_solver.py`. Current head-to-head
   ranking under the big-bag-of-pressure rules (R=20, 10% dead,
-  matched-pair tournaments): **`wave_long` > `sum` > `bfs` ≈ `max` >>
-  `attn` >> `pulse` / `pulse_stagger`** — see
-  [[../topics/v2-overnight-research|v2-overnight-research]] for the
-  methodology and the noise floor (naive single-direction tournaments hit
-  a 6pp seat-bias floor). The diffusion-mode design story is in
+  matched-pair tournaments, replayed 2026-12-26): **throttled `sum` >>
+  `sum_long` > `wave_long` > `sum` > `bfs` > `max` >> `attn` >> `pulse`** — see
+  [[../topics/v2-overnight-research|v2-overnight-research]] for the table
+  and the methodology (the deal decides nine finished boards in ten, so
+  play every board from both seats). The diffusion-mode design story is in
   [[../topics/v2-edge-loop-emergence|v2-edge-loop-emergence]]; its
   internal "final ranking" is superseded by the overnight matched-pair
   results.

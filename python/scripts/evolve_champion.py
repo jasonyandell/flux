@@ -3,8 +3,8 @@
 Self-contained (μ, λ) evolution strategy, no external optimizer deps, fully
 offline. Fitness is matched-pair performance against a frozen opponent
 (default: the reigning champion `lightning_sum_throttled`) on a FIXED set of
-deterministic boards — common random numbers, so candidate comparisons sit
-far below the 6pp seat-bias noise floor that plagues fresh-board win rates.
+deterministic boards — common random numbers, so candidates are compared on
+the same deals. On fresh boards the deal decides most games.
 
 Ring 0: the champion's own scalar knobs (gamma, weak/expand/defense bonuses,
         fanout_eps, throttle) — the class trivially contains the champion.

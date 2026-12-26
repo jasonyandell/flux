@@ -176,6 +176,9 @@ def _ingest_eval(job: dict) -> None:
     if suite is None:
         _event("eval_failed", id=job["id"], reason="no EVALJSON in log")
         return
+    if "world" not in suite:   # before 2026-12-26 each player had its own boards
+        _event("eval_failed", id=job["id"], reason="the log does not name its boards")
+        return
     lb = _load_json(LB, [])
     lb = [e for e in lb if e["id"] != job["id"]]   # replace prior entry
     genome = _read_genome(job.get("ckpt"))
@@ -336,14 +339,14 @@ status: active
 
 ## What this is
 
-The live board for the autonomous "greatest champion" campaign
+The board of the autonomous "greatest champion" campaign
 ([[v2-beat-the-solver-plan]]). A persistent queue + scheduler
 (`python/scripts/champion_lab.py`) keeps <=2 evolution runs and a few eval
 jobs alive at once, evaluates every finished checkpoint on the same boards
 (R={radii}, 22% dead, six seats) vs the fixed baseline `{baseline}`, and
-ranks them below. A 10-minute /loop pokes `champion_lab.py tick`, refreshes
-this page, proposes new experiments when the queue runs low, and commits +
-pushes.
+ranks them below. Each `champion_lab.py tick` moves it one step: collect,
+evaluate, launch. In June 2026 a 10-minute /loop did that, refreshed this
+page and proposed experiments; the campaign has rested since 2026-06-16.
 
 **Score** = 0.5·mean-win-rate + 0.5·worst-scale-win-rate (so a champion that
 wins at R=7 but loses at R=20 can't top a transfer-robust one). Baseline

@@ -2,7 +2,7 @@
 title: Todd measurement lab
 kind: topic
 first_seen: 2026-05-16
-last_updated: 2026-05-16
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -125,8 +125,8 @@ First required suite:
 - `lightning_sum_throttled` vs `lightning_sum`;
 - `lightning_sum_throttled` vs `bfs`.
 
-This refreshes the provisional [[v2-vectorized]] hierarchy and checks the
-[[v2-temporal-strategy]] throttle result under Todd's reproducible harness.
+All six were replayed on 2026-12-26, 308 to 924 boards each; the results
+are in [[v2-overnight-research]].
 
 ## Command Surface
 

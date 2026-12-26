@@ -2,7 +2,7 @@
 title: v2 beat-the-solver plan — superset ML over the champion
 kind: topic
 first_seen: 2026-06-12
-last_updated: 2026-06-13
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -196,8 +196,8 @@ scalars, population ~16.
 **Fitness.** Primary: matched-pair win rate vs the frozen champion on a
 **fixed deterministic board set** with paired seat rotation and pinned
 RNG seeds — common random numbers via Pete factory boards
-([[v2-pete-factory]]). CRN is what makes ES workable against the 6pp
-seat-bias noise floor. Secondary tie-break: mean dominance margin —
+([[v2-pete-factory]]). CRN is what makes ES workable: on a fresh board
+the deal decides most games. Secondary tie-break: mean dominance margin —
 the two opposite stalemate pathologies (waste-bound and pressure-shy)
 both present as 0% wins, so win rate alone is flat exactly where the
 search needs gradient.
@@ -247,9 +247,9 @@ assignment, robust to the noise floor, embarrassingly parallel under
 Pete. Secondary: PPO with a KL anchor to the champion-init policy (not
 an entropy bonus) if gradient finesse is needed. A differentiable path
 exists if wanted: `_mlx_bellman_sum_32` is a compiled pure-MLX graph,
-so backprop-through-operator is available — pin to the cold 32-iter
-variant for gradients (the warm-start 4-iter inference path is a known
-semantic delta; the vectorization episode taught us to respect those).
+so backprop-through-operator is available. It runs the same 32 steps
+from the same start as the players do (since 2026-12-26; before that the
+players took 4 steps from the last field, see [[v2-vectorized]]).
 
 **Gates.**
 
@@ -311,7 +311,7 @@ Ring-1 class (still superset-and-warm-start at every step).
 | # | gate | test | status (2026-06-13) |
 |---|---|---|---|
 | 0 | information-gap probe | local vs +pot per-edge prediction | **done — refined the diagnosis** (gap modest, ~0.93 local; compounding+interface dominate) |
-| 1 | Ring-0 champion | ES knobs beat champion above noise floor (Todd) | **passed at R=7** (7–1 coherent, holdout 7–0 p≈0.016); **wash at R=20** (transfer gap) |
+| 1 | Ring-0 champion | ES knobs beat champion above noise floor (Todd) | **passed at every size** (R=7: 7–1 coherent, holdout 7–0 p≈0.016; R=20: 54–7 of 308 boards on 2026-12-26, where June saw a wash on 30) |
 | 2 | Ring-1 reproduction | champion-init matches champion; ~50/50 pairs | **passed** (bit-exact, `test_v2_ring1_parity.py`) |
 | 3 | Ring-1 win | ES from champion-init beats Ring-0 champion (Todd) | **failed at R=7** — v1 holdout 47%, v2 (40 boards+anchor) holdout 42% (0–5 coherent against). Dead end at this scale; retry at R≥12 / harder regime or treat the gap as temporal → Ring 2 |
 | 4 | Ring-2 staging | each addition re-passes Gate-2 reproduction, then beats previous best | not started |
@@ -324,13 +324,14 @@ partly-wrong diagnosis still yielded a working champion.
 
 ## Failure modes specific to this plan
 
-- **ES fitness noise.** The 6pp floor eats small populations. CRN board
+- **ES fitness noise.** The luck of the deal eats small populations. CRN board
   sets, rank-based selection, enough games per candidate — and never
   promote on ES internal fitness, only on Todd's protocol.
-- **Operator drift.** Training against cold 32-iter Bellman while
-  inferring with warm-start 4-iter (or vice versa) is a semantic delta
-  of exactly the kind that made the pre-vec rankings provisional. Pin
-  one variant per experiment.
+- **Operator drift.** Training against one solve of the field and playing
+  with another. It happened: from May to December 2026 the players took 4
+  steps from the last field where the May rankings had used 32 fresh ones,
+  and it reversed two of those rankings ([[v2-vectorized]]). There is one
+  solve now, and a test that it depends on the board alone.
 - **Stagnation at init.** Warm-starting at the champion with timid
   mutation scales can sit at the champion forever. Track
   distance-from-init; use restarts and mutation-scale schedules.
@@ -349,23 +350,27 @@ First evolution + probe pass, R=7 P=6 dead=15 screen world unless noted.
 All numbers are provisional lab signal; official promotion is Todd's
 `eval_solvers.py`.
 
-**UPDATE (autonomous campaign): transfer is solved at the knob level; the
-current champion is `evolve_r0_r20` (score 0.746).** Two transfer-robust
-champions emerged, and the winner is counter-intuitive:
+**Standings (replayed 2026-12-26): the best evolved player is the first one,
+`evolve_r0`.** June's campaign crowned `evolve_r0_r20`, because the lab had
+scored `evolve_r0` on nearly open boards and everyone else on boards 22% dead
+([[v2-champion-lab]]). Head to head at 22% dead, boards won from both seats of
+308:
 
-- `evolve_r0_ms` (multi-scale R=7/12/20): 67.8/71.2/79.6%, score 0.703 —
-  low-gamma + aggressive expansion.
-- `evolve_r0_r20` (**single-scale R=20** tuning): 77.6/83.3/71.7%, score
-  **0.746**, significant at R=7 and R=12 (coherent 6-0, p=0.031) — defense-heavy
-  (`defense_bonus=0.777`). **This is the best champion.**
+| `evolve_r0` against | R=7 | R=12 | R=20 |
+|---|---|---|---|
+| `evolve_r0_r20`, June's champion | 31–8 | 42–4 | 39–5 |
+| the same pair on June's code | 30–10 | 31–16 | 25–29 |
+| `evolve_r2_ms`, June's best learned policy | 58–16 | 77–2 | 72–4 |
+| the same pair on June's code | 50–22 | 64–9 | 48–13 |
+| `evolve_r0_ms`, tuned at all three sizes | 46–10 | 65–1 | 72–4 |
 
-**Methodology: train on the hardest case, not the average.** Tuning purely at
-the largest/richest scale (R=20) generalized DOWN to small boards *better* than
-multi-scale averaging — the hard regime forces robust mechanics (defense,
-moderate gamma) that also work at easier scales. This vindicates the defense
-lever (the single-scale R=7 finding) — decisive once surfaced at large scale.
-The open goal is a *learned* (Ring 1/2) policy beating the **0.746** knob bar;
-live board [[v2-champion-lab]]. Single-scale results below are the original
+**Not shown: "train on the hardest case, not the average."** June drew that
+from `evolve_r0_r20` (tuned at R=20) scoring above `evolve_r0_ms` (tuned at
+R=7/12/20). That comparison holds: 19–4, 16–2 and 43–1 at the three sizes. But
+`evolve_r0` was tuned on the easiest boards of the three, small and open, and
+it beats both. It also had 400 generations against 120 and 150, so what made
+it better is open. The goal is a *learned* (Ring 1/2) policy that
+beats `evolve_r0` from both seats. Single-scale results below are the original
 record.
 
 **Ring 0 — a real win at training scale.** ~230 generations of CMA-style
@@ -383,13 +388,12 @@ The evolved genome moves `gamma` ~0.85→0.85 (≈unchanged), nudges
 small `defense_bonus` (the hand champion's is 0.0). Registered as
 `evolve_r0` in `run_v2_solver.py`.
 
-**Transfer is unsolved.** At R=20 the same genome is a wash:
-Todd reports 2–0 coherent but 28/30 pairs *split* (p≈0.5) — the edge
-mostly vanishes on 4× boards, where seat bias dominates the signal. The
-R=7-tuned `gamma`/`throttle` don't carry to a larger diameter. Fix:
-multi-scale board curriculum during evolution (train across radii at
-once). This is the gap to the north-star's "transfers across board
-sizes" clause.
+**Transfer was never lost.** At R=20 Todd read 2–0 coherent and 28 of 30 pairs
+*split*, and June called it a wash. Thirty boards were too few: most boards
+split even between unequal players. At the same settings `evolve_r0` wins 54
+boards and loses 7 of 308 (50–6 on the fixed solver). June's own correction,
+that the near-full board (3% dead) was to blame, was wrong too: the rerun it
+rested on used 15 dead cells, 1%.
 
 **Ring 1 — a clean negative result at R=7.** The 19-param genome hit
 ~64% CRN but only **46.7%** [35.8%, 57.8%] on the holdout (coherent 1–5
@@ -420,10 +424,8 @@ zero defense term.
 
 **Highest-value next experiments** (replacing "let Ring 1 cook"):
 
-1. **Multi-scale Ring 0.** Evolve the six knobs against a board
-   *distribution* spanning radii (e.g. R∈{7,12,20}) at once, directly
-   targeting the transfer gap — the actual north-star miss. Cheapest path
-   to a champion that holds at R=20.
+1. **Multi-scale Ring 0.** Done in June (`evolve_r0_ms`), and weaker than
+   `evolve_r0`. The transfer gap it was to close was not there.
 2. **Ring 1 where the champion is weak.** Re-run Ring 1 at R≥12 P≥12
    (and/or the dithering FFA), no anchor, where its defense/opponent-aware
    degrees of freedom have real headroom. If it can't win *there*, the

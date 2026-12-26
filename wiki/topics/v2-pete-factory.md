@@ -2,7 +2,7 @@
 title: Pete factory
 kind: topic
 first_seen: 2026-05-16
-last_updated: 2026-05-16
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -125,7 +125,7 @@ Pete should stay cheap and local:
 - avoid partial MLX ports unless the whole hot path moves there.
 
 Pete's current advantage is the Numba-JIT path documented in
-[[v2-vectorized]]: warm-start Bellman, batched per-AI-tick solver, JIT board
+[[v2-vectorized]]: JIT Bellman solve, batched per-AI-tick solver, JIT board
 setup, and compact FLXR v3 output.
 
 ## Queue Lifecycle
@@ -167,7 +167,7 @@ wandb, and may write back a Todd result pointer.
 Pete M0 is a generator wrapper, not a dashboard:
 
 1. create a run manifest and queue format;
-2. generate the four provisional rerank batches from [[v2-vectorized]]:
+2. generate the four rerank batches of [[v2-overnight-research]]:
    `wave_long` vs `sum`, `sum` vs `bfs`, `sum` vs `max`, `sum` vs `attn`;
 3. emit raw paired-game records and one or two sample FLXR replays per matchup;
 4. emit a small teacher shard from the current champion candidate plus one

@@ -2,7 +2,7 @@
 title: v2 grand research plan
 kind: topic
 first_seen: 2026-05-16
-last_updated: 2026-06-12
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -39,9 +39,9 @@ Compute is not infinite; it is a burn-rate instrument. Spend it in this order:
 
 ### Phase 0: Measurement Lab
 
-- Rerun the official solver hierarchy on the vectorized code, because
-  [[v2-vectorized]] changed solver semantics enough that the pre-vectorize
-  ranking is provisional.
+- Done 2026-12-26: the official solver hierarchy was rerun on the
+  vectorized code ([[v2-overnight-research]]). It holds, after a fix to the
+  warm start that had reversed two pairs ([[v2-vectorized]]).
 - Standardize every leaderboard around matched pairs, Wilson intervals, sign
   tests, and seat-rotation sanity checks.
 - Add diagnostics for waste, active-slot histograms, target-spell completion,
@@ -52,8 +52,8 @@ won, not just that it won.
 
 ### Phase 1: Solver Factory
 
-- Treat `lightning_sum_throttled` as the first champion unless the vectorized
-  rerun dethrones it.
+- Treat `lightning_sum_throttled` as the first champion. The vectorized
+  rerun confirmed it.
 - Run systematic sweeps over throttle, gamma, dead density, radius,
   player count, and mixed-strategy FFA conditions.
 - Store close same-board divergences as preference examples.
@@ -127,8 +127,9 @@ not one monolithic training run:
 
 Do not start with a giant run. Start with a ruthless 2-4 week campaign:
 
-1. rerun vectorized matched-pair rankings;
-2. confirm or replace `lightning_sum_throttled` as champion;
+1. rerun vectorized matched-pair rankings (done 2026-12-26);
+2. confirm or replace `lightning_sum_throttled` as champion (confirmed among
+   the hand-made solvers, 2026-12-26);
 3. generate teacher/preference corpora from champion and close challengers;
 4. build solver-residual policy prototype;
 5. evaluate residual-vs-teacher under matched pairs;

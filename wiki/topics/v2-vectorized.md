@@ -2,7 +2,7 @@
 title: Pete (v2 vectorized)
 kind: topic
 first_seen: 2026-05-15
-last_updated: 2026-05-16
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -13,15 +13,14 @@ Pete" means use this vectorized v2 generator / trainer / solver path:
 JIT board generation, vectorized solver execution, trainer replay output,
 and the fast measurement loop around them.
 
-The hot path is now Numba-JIT'd top to
-bottom and parallel-friendly. **One open question remains**: the
-matched-pair tournament rankings in
-[[v2-overnight-research|v2-overnight-research]] were produced
-against the pre-vectorize per-cell-loop solvers. The two semantic
-deltas documented below (RNG draw schedule, ε-tie relay rule) are
-individually small but the rankings live inside a 6 pp seat-bias
-noise floor, so they need a rerun under the new code before the
-official rankings get refreshed.
+The hot path is Numba-JIT'd top to bottom and parallel-friendly.
+
+**Two bugs in it were fixed on 2026-12-26.** The solver did not solve its
+field afresh each AI tick, it took four more steps from the last one, and
+that reversed two of the May rankings. The rankings were replayed on the
+fixed code and May's order holds: see
+[The rankings, replayed](#the-rankings-replayed-2026-12-26) and
+[No warm start](#no-warm-start-removed-2026-12-26).
 
 ## What this is
 
@@ -45,17 +44,17 @@ Pete is the single-shot rewrite of the v2 hot path:
 ## Headline numbers
 
 6000-tick 6-seat all-`lightning_sum_long` fluid `EDGE_ALPHA=0.05`,
-single process, M5 Max. Pre-vec column is measured for R=20/30 and
-extrapolated for R≥60 (pre-vec board setup is O(N²) Python BFS, game
-loop is ≈linear in N).
+single process, M5 Max. The pre-vec column is from May: measured for
+R=20/30, extrapolated for R≥60 (pre-vec board setup is O(N²) Python BFS,
+game loop is ≈linear in N). "New" is the fixed code, the median of three
+boards (dead cells: 126, 800, 1098, 3030).
 
-| R | N (cells) | new | pre-vec | speedup |
+| R | N (cells) | new | with the warm start, same boards | pre-vec |
 | --- | --- | --- | --- | --- |
-| 20 | 1,261 | 0.7s | 9.7s | ~14× |
-| 30 | 2,791 | 1.3s | 31.3s | ~24× |
-| 60 | 10,981 | 5.1s | ~140s | ~27× |
-| 80 | 19,441 | 8.8s | ~280s | ~32× |
-| 100 | 30,301 | 13.9s | ~500s | ~36× |
+| 20 | 1,261 | 0.95s | 0.4s | 9.7s |
+| 30 | 2,791 | 2.5s | 1.0s | 31.3s |
+| 60 | 10,981 | 13.6s | 4.0s | ~140s |
+| 100 | 30,301 | 38.4s | 11.4s | ~500s |
 
 The speedup *grows* with board size because the pre-vec
 `_live_subgraph_connected` ran a pure-Python BFS over the live
@@ -115,36 +114,32 @@ layout details.
    tracked an incremental running-best variable; consecutive
    within-ε pairs that spanned > ε total could end up either in or
    out of the relay set depending on traversal order. The new rule
-   is the obvious tight-cluster definition. At 100-game matched-pair
-   sample sizes this almost certainly does not move the overnight
-   rankings, but the test hasn't run yet.
+   is the obvious tight-cluster definition. Neither delta moved the
+   rankings (next section).
 
-## What is *not* yet verified (the headline open question)
+## The rankings, replayed (2026-12-26)
 
-The [[v2-overnight-research|v2-overnight-research]] page documents a
-clean hierarchy under matched-pair analysis:
+This page said in May that the rankings had to be replayed on the new
+code before anyone could rely on them. That took until December, and they
+had moved. The cause was not one of the two deltas above but a third, the
+warm start, which was listed as a speedup.
 
-> `wave_long` > `sum` > `bfs` ≈ `max` >> `attn` >> `pulse`/`pulse_stagger`
+Boards one solver won from both seats (R=20, 6 seats, 10% dead, 6000
+ticks, fresh boards):
 
-That ranking was produced against the per-cell-loop solvers. **Until
-we rerun the matched-pair test on the vectorized code, we don't know
-whether the same ordering holds.** The two behavioral deltas above
-are individually small, but the ranking lives inside a 6pp seat-bias
-noise floor, so "small" doesn't guarantee "invisible."
+| pair | May's loops (`9274726`) | with the warm start (`dd648d0`) | now |
+| --- | --- | --- | --- |
+| `wave_long` – `sum` | 50–19 of 924 | **8–36** of 308 | 56–16 of 924 |
+| γ 0.94 – 0.85, `sum` | 70–15 of 924 | **14–30** of 308 | 65–14 of 924 |
+| γ 0.94 – 0.85, `max` | 1–48 of 308 | 0–100 of 308 | 1–48 of 308 |
+| `sum` – `max`, γ 0.85 | not replayed | 268–0 of 308 | 68–1 of 308 |
+| throttled – `sum` | not replayed | 60–1 of 308 | 65–1 of 308 |
+| throttled – `bfs` | not replayed | 89–2 of 308 | 86–2 of 308 |
 
-The methodology to re-validate is already on
-[[v2-overnight-research|v2-overnight-research]]:
-
-- ≥100 games per cell, matched-pair (both seat orderings on the same
-  random board), 10% dead at R=20.
-- `wave_long vs sum`, `sum vs bfs`, `sum vs max`, `sum vs attn` are
-  the four pairwise checks that produced the hierarchy.
-
-If the new code reproduces those, we promote v2-vectorized from
-provisional to the main track and update the wiki rankings to point
-at it. If it doesn't, we either revert the relay-rule change to
-match the path-dependent behavior or accept the new ordering and
-update the rankings.
+The full table and the current order are in [[v2-overnight-research]].
+Matchups between long and short views, or between `sum` and `max`, that
+were measured on code between `88d8fd3` (2026-05-15) and 2026-12-26 are
+not to be trusted without a replay.
 
 ## Files touched
 
@@ -213,17 +208,11 @@ needed. `parseReplay` is now `async`.
 
 ## Batched solver + JIT board setup (commits `4fb7e23`, `b0d19c7`)
 
-Two more big wins after the warm-start landing.
-
 **Batched solver pipeline.** When all P seats run `lightning_sum_long`,
 the runner now dispatches one batched JIT call per AI tick instead of
 P × 3 separate calls. Combines `compute_potential` + gradient-relay +
 picker into a single function that runs all P seats back-to-back
-without leaving JIT space. Also caches the per-cell `deg` precompute
-(non-DEAD non-off-grid neighbor count) per game keyed by
-`id(neighbors)`, since DEAD cells are static within a game.
-
-Game-loop work: **0.42s → 0.26s (38% faster on the per-tick portion)**.
+without leaving JIT space.
 
 **JIT'd board setup.** Profile-driven: `_build_initial_state` took
 **1.16s per game** at R=30 with 800 dead cells. Each dead-cell
@@ -233,21 +222,14 @@ Three @njit BFS cores plus `_place_dead_cells_core` (fuses the
 candidate-iteration loop with the inner BFS into one JIT call) brought
 board setup to **0.14s — 8× faster**.
 
-| Stage | R=30 6000-tick |
+| Stage (May, R=30) | 6000-tick |
 | --- | --- |
 | pre-vec main | 31.3s |
 | post-vec (numpy) | 23.5s |
 | Numba JIT all solver paths | 3.8s |
-| warm-start compute_potential | 2.5s |
-| + batched pipeline | 2.4s |
-| **+ JIT board setup** | **1.3s** |
-| **total speedup vs pre-vec** | **24×** |
 
-R=40 6000-tick: 45.5s post-vec → 2.2s = 20.7× total.
-
-`_WARM_ITERS` also dropped from 6 to 4 — empirical sweet spot at
-`EDGE_ALPHA=0.05` (3 visibly degrades game quality, 6 is no better
-than 4 at this state-change rate).
+The later rows of this table were measured with the warm start and are
+gone with it. Current times are in the headline table.
 
 Things that did NOT pay off and were reverted:
 - `parallel=True` over the seat dimension in
@@ -256,32 +238,50 @@ Things that did NOT pay off and were reverted:
 - `parallel=True` inside `_compute_potential_core` over cells:
   76,800 prange invocations × tiny per-iter work = 10× *slower*.
 
-## Warm-start `compute_potential` (commit `88d8fd3`)
+## No warm start (removed 2026-12-26)
 
-After all the JIT work the profile showed `compute_potential` at 77%
-of remaining time — 32-iter Bellman value iteration, 6 seats per AI
-tick, 400 AI ticks per 6000-game-tick run. The 32-iter cold start
-does not actually converge tight at γ=0.94; the field at 16 iters is
-still ~25 % off the 32-iter result by L2-norm. But the *fixed point
-moves slowly* between AI ticks under fluid physics — only ~5 game
-ticks elapse, and `EDGE_ALPHA=0.05` low-passes the state evolution.
+From `88d8fd3` on, the solver did not start its 32 steps afresh each AI
+tick. It took 4 steps from the previous tick's field. The reasoning was
+that the field moves slowly, about 5% per tick under fluid edges. The
+change was checked for speed and by unit tests, not by play, and the
+tournaments and the champion lab run with snap edges (`EDGE_ALPHA=1`),
+where pressure jumps every tick.
 
-Solution: cache last pot per (board id, seat, mode, gamma) and warm-
-start from it. 6 iters of contraction from a close-to-truth init
-reaches the new fixed point. Cold start (cache miss) still does the
-full 32-iter solve.
+- **The field was stale, and more so for a longer view.** Its largest error
+  averaged 10% at γ=0.94 and 6% at γ=0.85, and one cell in six or seven got
+  other orders than the solved field would have given.
+- **The same solver with 4 steps against itself with 32**, boards won from
+  both seats of 308: 3–7 (`sum`, γ=0.85), 3–40 (`sum`, γ=0.94), 0–227
+  (`max`, γ=0.85).
+- **It turned rankings around** (table above), and it made play depend on
+  the previous game: the cache was keyed by `id(neighbors)`, and Python
+  reuses addresses.
 
-| Config | pre-vec | full-JIT | + warm-start | total vs pre-vec |
-| --- | --- | --- | --- | --- |
-| R=20 6000-tick decisive | ~9.7s | 2.0s | **0.7s** | **~14×** |
-| R=30 6000-tick stalemate | 31.3s | 3.8s | **2.5s** | **12.5×** |
-| R=40 6000-tick stalemate | (45.5s post-vec) | 9.0s | **6.1s** | 7.5× post-vec |
+A second cache under the same key held the neighbor counts for the
+all-`sum_long` batched path. In 2 of 14 back-to-back games the counts
+belonged to an earlier board (231 and 265 of 469 cells wrong). It is gone
+too; the count is computed in JIT code on every call.
 
-The cache is keyed by `id(neighbors)` because `copy_state` preserves
-neighbor identity within a game; each game maps to its own cache
-entries with no risk of cross-game contamination.
-`solver_vec.reset_potential_cache()` is exposed for explicit teardown
-between games where structure changes (different radius / players).
+The fix costs time: 2 to 2.5 times as long at R=20 and R=30, 3.4 times at
+R=60 and R=100. Until someone finds a faster exact solve, that is the price.
+
+A move now depends on the board, the seat and the random draws, and on
+nothing else. `python/tests/test_v2_solver_is_pure.py` holds that. A
+faster solve is welcome if it passes: for example, iterate to a tolerance,
+so the answer does not depend on where it started.
+
+June's evolved players were tuned on the stale field. The γ that evolution
+chose for `evolve_r0_r20`, 0.7458, is still about right on the lab's boards
+(R=20, 22% dead, 308 boards, won from both seats against its own γ):
+
+| other γ | on June's code | on the fixed code |
+| --- | --- | --- |
+| 0.65 | 4–1 | 0–38 |
+| 0.85 | 8–11 | 13–5 |
+| 0.94 | 0–219 | 8–65 |
+
+The stale field hid what a short view costs and made a long one fatal. On open
+boards (3% dead) a longer view wins on both: 0.94 goes 25–5 on the fixed code.
 
 ## MLX experiment (commit `88d8fd3`)
 
@@ -391,8 +391,7 @@ rules has been run. Two things to validate before promoting:
 ## Related
 
 - [[v2-overnight-research|v2-overnight-research]] — the matched-pair
-  rankings produced against the pre-vectorize code. *Not yet
-  re-confirmed.*
+  rankings, replayed on this code on 2026-12-26.
 - [[v2-algorithmic-solvers|v2-algorithmic-solvers]] — the solver
   family this rewrite preserves (no modes added or removed).
 - [[v2-viewer|v2-viewer]] — the browser displayer, now reading v3.

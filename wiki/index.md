@@ -2,7 +2,7 @@
 title: flux Wiki Index
 kind: index
 first_seen: bootstrap
-last_updated: workspace
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -49,8 +49,9 @@ v2 research (freshest first):
   campaign board.** Persistent queue + scheduler
   (`python/scripts/champion_lab.py`) runs evolution experiments, evaluates
   every checkpoint across scales vs the baseline, and ranks a leaderboard;
-  a 10-min loop keeps it moving and commits the board. Start here for
-  current standings.
+  at rest since 2026-06-16. Start here for current standings. Best evolved
+  player: `evolve_r0`; June's crown for `evolve_r0_r20` came from scoring
+  the two on different boards.
 - [[topics/v2-beat-the-solver-plan|v2-beat-the-solver-plan]] —
   **the active ML program** (2026-06-12). Diagnosis: the BC/PPO failures
   are an information gap — the champion is a global Bellman field plus a
@@ -82,21 +83,20 @@ v2 research (freshest first):
   for Todd to measure.
 - [[topics/v2-vectorized|Pete / v2-vectorized]] — **the current hot path.**
   Numba-JIT'd solver pipeline, fluid `EDGE_ALPHA` momentum knob,
-  warm-start Bellman, batched per-AI-tick solver, JIT'd board-setup
-  BFS, FLXR v3 gzip-compressed replays. R=30 6000-tick game runs in
-  1.3s (~24× pre-vec); R=100 in 13.9s (~36×). "Run that through Pete"
-  means use this vectorized generator / trainer / solver lab path. One
-  open item: the matched-pair rankings need a rerun under the new code
-  before the v2-overnight-research rankings get refreshed.
+  batched per-AI-tick solver, JIT'd board-setup BFS, FLXR v3
+  gzip-compressed replays. R=30 6000-tick game runs in 2.5s, R=100 in
+  38.4s. "Run that through Pete" means use this vectorized generator /
+  trainer / solver lab path. Fixed 2026-12-26: a warm start had left the
+  solvers with a stale field and reversed two rankings.
 - [[topics/v2-ml-gameplay-opportunities|v2-ml-gameplay-opportunities]] —
   ML-scientist synthesis of where learning can most plausibly improve v2:
   solver distillation, residual policies, edge-aware auxiliary learning, and
   matched-pair preference data.
 - [[topics/v2-overnight-research|v2-overnight-research]] — autonomous
-  overnight matched-pair tournaments (2026-05-15). **Current ranking:
-  `wave_long` > `sum` > `bfs` ≈ `max` >> `attn` >> `pulse`/`pulse_stagger`.**
-  Methodology section explains the 6pp seat-bias noise floor that
-  invalidated several earlier "wins."
+  overnight matched-pair tournaments (2026-05-15), replayed on fixed code
+  with 308 to 924 boards a pair (2026-12-26). **Current ranking:
+  throttled `sum` >> `sum_long` > `wave_long` > `sum` > `bfs` > `max` >> `attn` >>
+  `pulse`.** Its protocol section explains why loose games can't show this.
 - [[topics/v2-algorithmic-solvers|v2-algorithmic-solvers]] — BFS and the
   Lightning solver family. Registered seat names in
   `python/scripts/run_v2_solver.py`.

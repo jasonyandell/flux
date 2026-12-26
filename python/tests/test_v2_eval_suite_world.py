@@ -71,3 +71,21 @@ def test_the_lab_names_its_world(monkeypatch):
     champion_lab._launch_eval({"id": "x", "ring": 0, "ckpt": "x.json"})
     cmd = sent["cmd"]
     assert cmd[cmd.index("--dead-frac") + 1] == "0.22"
+
+
+def test_the_lab_leaves_out_a_score_that_does_not_name_its_boards(tmp_path, monkeypatch):
+    # two evaluations of June 2026 were still waiting to be collected when this
+    # changed; their logs say nothing about the boards
+    monkeypatch.setattr(champion_lab, "LB", tmp_path / "leaderboard.json")
+    monkeypatch.setattr(champion_lab, "EVENTS", tmp_path / "events.jsonl")
+    suite = {"score": 0.605, "mean_win_rate": 0.65, "worst_win_rate": 0.56,
+             "per_radius": []}
+    log = tmp_path / "x.eval.log"
+    job = {"id": "x", "ring": 0, "log": str(log)}
+    log.write_text("EVALJSON:" + json.dumps(suite) + "\n")
+    champion_lab._ingest_eval(job)
+    assert not (tmp_path / "leaderboard.json").exists()
+    with log.open("a") as f:   # the lab appends, and reads the last one
+        f.write("EVALJSON:" + json.dumps({**suite, "world": {"dead_frac": 0.22}}) + "\n")
+    champion_lab._ingest_eval(job)
+    assert [e["id"] for e in json.loads((tmp_path / "leaderboard.json").read_text())] == ["x"]
