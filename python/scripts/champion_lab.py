@@ -40,10 +40,13 @@ PY = sys.executable
 # --- campaign constants ------------------------------------------------------
 MAX_EVOLVE = 2          # concurrent evolution runs (each uses ~6 workers)
 MAX_EVAL = 3            # concurrent eval-suite jobs (each ~1 core)
-EVAL_PAIRS = 20         # matched pairs per radius in the leaderboard eval
+EVAL_PAIRS = 200        # matched pairs per radius in the leaderboard eval (at 20 the
+                        # score moved ±0.038 between runs, wider than June's top three)
 EVAL_RADII = "7,12,20"  # scales the leaderboard scores across
 BASELINE = "lightning_sum_throttled"   # every candidate scored vs this
-EVAL_SEED = 20260613    # fixed → all candidates face the same eval boards
+EVAL_SEED = 20260613    # fixed, and with EVAL_WORLD: all candidates face the same eval boards
+EVAL_WORLD = ["--dead-frac", "0.22", "--num-players", "6", "--max-ticks", "3000",
+              "--edge-alpha", "1.0"]   # whatever a candidate was trained on
 
 Q = LAB / "queue.jsonl"
 EVQ = LAB / "eval_queue.jsonl"
@@ -151,7 +154,7 @@ def _launch_eval(item: dict) -> dict:
            "--ring", str(item["ring"]), "--resume", str(ckpt),
            "--confirm-pairs", str(EVAL_PAIRS),
            "--eval-suite", "--eval-radii", EVAL_RADII,
-           "--eval-opponent", BASELINE, "--seed", str(EVAL_SEED)]
+           "--eval-opponent", BASELINE, "--seed", str(EVAL_SEED), *EVAL_WORLD]
     pid = _spawn(cmd, log)
     _event("eval_start", id=item["id"], pid=pid)
     return {"type": "eval", "id": item["id"], "ring": item["ring"], "pid": pid,
@@ -173,6 +176,9 @@ def _ingest_eval(job: dict) -> None:
     if suite is None:
         _event("eval_failed", id=job["id"], reason="no EVALJSON in log")
         return
+    if "world" not in suite:   # before 2026-12-26 each player had its own boards
+        _event("eval_failed", id=job["id"], reason="the log does not name its boards")
+        return
     lb = _load_json(LB, [])
     lb = [e for e in lb if e["id"] != job["id"]]   # replace prior entry
     genome = _read_genome(job.get("ckpt"))
@@ -182,8 +188,10 @@ def _ingest_eval(job: dict) -> None:
         "score": suite["score"], "mean_win": suite["mean_win_rate"],
         "worst_win": suite["worst_win_rate"],
         "per_radius": [{"r": e["radius"], "win": e["win_rate"],
+                        "pairs": e["pairs"],
                         "coh": [e["coherent_cand"], e["coherent_opp"]],
                         "p": e["sign_p"]} for e in suite["per_radius"]],
+        "world": suite["world"],
         "genome": genome, "evaluated_at": _now(), "ckpt": job.get("ckpt"),
     })
     lb.sort(key=lambda e: -e["score"])
@@ -294,7 +302,7 @@ def _last_gen(r: dict) -> str:
 
 def board() -> None:
     lb = _load_json(LB, [])
-    running = _load_json(RUN, [])
+    running = [r for r in _load_json(RUN, []) if _pid_alive(int(r["pid"]))]
     queue = _load_jsonl(Q)
     evq = _load_jsonl(EVQ)
     print(f"_Updated {_now()} · baseline `{BASELINE}` = 0.50 · "
@@ -302,14 +310,17 @@ def board() -> None:
     if not lb:
         print("No evaluated candidates yet.\n")
     else:
-        print("| # | score | mean | worst | id | per-radius win% | key genome shift |")
-        print("|---|---|---|---|---|---|---|")
+        print("| # | score | mean | worst | id | per-radius win% | won from both seats | key genome shift |")
+        print("|---|---|---|---|---|---|---|---|")
         for i, e in enumerate(lb[:12], 1):
             pr = " ".join(f"R{p['r']}={p['win']*100:.0f}%" for p in e["per_radius"])
+            both = "–".join(str(sum(p["coh"][i] for p in e["per_radius"])) for i in (0, 1))
+            boards = sum(p.get("pairs", 20) for p in e["per_radius"])
             g = e.get("genome", {})
             shift = _genome_highlight(g, e["ring"])
             print(f"| {i} | {e['score']:.3f} | {e['mean_win']*100:.0f}% | "
-                  f"{e['worst_win']*100:.0f}% | `{e['id']}` | {pr} | {shift} |")
+                  f"{e['worst_win']*100:.0f}% | `{e['id']}` | {pr} | "
+                  f"{both} of {boards} | {shift} |")
     print()
     if running:
         print("**Running:** " + ", ".join(
@@ -328,13 +339,14 @@ status: active
 
 ## What this is
 
-The live board for the autonomous "greatest champion" campaign
+The board of the autonomous "greatest champion" campaign
 ([[v2-beat-the-solver-plan]]). A persistent queue + scheduler
 (`python/scripts/champion_lab.py`) keeps <=2 evolution runs and a few eval
-jobs alive at once, evaluates every finished checkpoint across scales
-(R={radii}) vs the fixed baseline `{baseline}`, and ranks them below. A
-10-minute /loop pokes `champion_lab.py tick`, refreshes this page, proposes
-new experiments when the queue runs low, and commits + pushes.
+jobs alive at once, evaluates every finished checkpoint on the same boards
+(R={radii}, 22% dead, six seats) vs the fixed baseline `{baseline}`, and
+ranks them below. Each `champion_lab.py tick` moves it one step: collect,
+evaluate, launch. In June 2026 a 10-minute /loop did that, refreshed this
+page and proposed experiments; the campaign has rested since 2026-06-16.
 
 **Score** = 0.5·mean-win-rate + 0.5·worst-scale-win-rate (so a champion that
 wins at R=7 but loses at R=20 can't top a transfer-robust one). Baseline
@@ -342,6 +354,16 @@ self-play = 0.50. A score clearly above 0.50 whose worst-scale win rate is
 also above 0.50 is a genuine, transfer-robust improvement over the champion —
 the campaign's target. Promotion to a named solver still goes through Todd
 (`eval_solvers.py`), never the lab's internal score.
+
+**Read "won from both seats" first.** The win rates leave out games that ran
+out of time, so a player that stalls looks better than it is. The last count is
+of boards a player won twice, once from each side.
+
+**Until 2026-12-26 the table compared unlike things.** Each player was scored
+on boards as dense as the ones it was trained on, so `evolve_r0_ref` (15 dead
+cells at every size) stood sixth at 0.613, below players scored at 22% dead. On
+their boards, with June's seed and code, it scores 0.769 against 0.747 for
+June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.

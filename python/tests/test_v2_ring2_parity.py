@@ -22,7 +22,6 @@ from flux_v2 import apply_actions, tick
 from flux_v2.ring1 import (
     GENOME2_NAMES,
     champion2_vector,
-    clear_field_caches,
     field_policy2_actions,
 )
 from flux_v2.solver_lightning import lightning_solver_actions
@@ -44,7 +43,6 @@ def _drive_and_compare(radius, num_players, num_dead, seed, ai_steps,
     with an identically-seeded RNG; report mismatching cells to on_diff."""
     rng_board = np.random.default_rng(seed)
     state, _ = _build_initial_state(radius, num_players, num_dead, rng_board)
-    clear_field_caches()
     for t in range(ai_steps):
         per_seat = []
         for seat in range(num_players):
@@ -109,7 +107,6 @@ def test_ring2_opp_field_is_nontrivial():
     from flux_v2.ring1 import opp_potential
     rng_board = np.random.default_rng(7)
     state, _ = _build_initial_state(5, 4, 8, rng_board)
-    clear_field_caches()
     pot = opp_potential(state, seat=0, gamma=0.85)
     assert float(pot.max()) > 0.0, "opponent field is degenerate (all zero)"
 

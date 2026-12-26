@@ -2,7 +2,7 @@
 title: Open questions
 kind: question
 first_seen: bootstrap
-last_updated: workspace
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -33,16 +33,16 @@ Open lines:
 
 ### Is `wave_long`'s gating doing anything, or is `sum_long` the simpler win?
 
-Overnight exp 25 split `wave_long` into components: `sum_wave` (gate only)
-contributed 0/0 coherent decisions; `sum_long` (γ=0.94 only) contributed
-5/6. The gate is doing nothing measurable; the long-range field is what
-wins. Replicating this at larger boards (R=25+) and across more random
-seeds is open.
+`sum_long` is the simpler and better player at R=20 (replayed 2026-12-26). On
+top of γ=0.94 the gate is a handicap: it goes 0–15 against the same view
+without it, of 308 boards. Alone it goes 0–5 against plain `sum`, too few to
+say. The long view does the work: 65–14 of 924. Larger boards (R=25+) are open.
 
 ### Why does γ=0.94 help `sum` and hurt `max`?
 
-Exp 27 measured this directly: `sum(γ=0.94)` vs `max(γ=0.94)` won 16/16
-coherent decisions. The proposed mechanism is "integrating aggregators
+Both halves held up on 2026-12-26: γ=0.94 against γ=0.85 wins 65–14 of 924
+boards for `sum` and 1–48 of 308 for `max`. The proposed mechanism is
+"integrating aggregators
 benefit from longer reach because all far-off contributions enrich the
 signal; max picks one term, so longer reach just adds distracting noise."
 The generalisation — *aggregator semantics constrain useful hyperparameter

@@ -2,9 +2,52 @@
 title: flux Wiki Log
 kind: log
 first_seen: bootstrap
-last_updated: 2026-06-12
+last_updated: 2026-12-26
 status: active
 ---
+
+## [2026-12-26 | 18d47ff | a stale field, a seat bias that was luck, a crown on the wrong head]
+
+**Touched pages:** [[v2-vectorized]] [[v2-overnight-research]] [[v2-champion-lab]]
+[[v2-beat-the-solver-plan]] [[v2-grand-research-plan]] [[v2-edge-loop-emergence]]
+[[v2-pete-factory]] [[v2-todd-measurement-lab]] [[flux]] [[open]] [[index]]
+
+The May rankings were replayed on the vectorized code, as [[v2-vectorized]]
+had asked since 2026-05-16. Three things turned out to be wrong. Counts are
+boards won from both seats, 308 or 924 to a pair; every board is in the
+logbook, `evidence/flux_stale_field/`.
+
+- **The warm start changed the players.** From `88d8fd3` on, the solver took 4
+  steps from the last field where it had taken 32 fresh ones. The field ran up
+  to 10% behind; `wave_long` lost to `sum` 8–36, and γ=0.94 to γ=0.85 14–30. It
+  is gone (`09f1dc0`), with a second cache that mixed up boards. On the fixed
+  code May's order holds, and a game takes 2 to 3.4 times as long. The
+  TypeScript game never had it.
+- **There is no 6pp seat bias.** One solver in all six seats split 50.1 to 49.9
+  over 4,060 boards. The deal decides most boards, so matched pairs stay.
+- **June's lab scored `evolve_r0` on other boards than the rest.** `--eval-suite`
+  took the density from each checkpoint's own settings: 15 dead cells for
+  `evolve_r0`, 22% for the others. June's 0.613 repeats to six digits at 15
+  cells. On the others' boards, same seed and code, it is 0.769, above the
+  leader's 0.747. Fixed in `18d47ff`, and every player scored again
+  ([[v2-champion-lab]]).
+
+**What falls with it:** the crown of `evolve_r0_r20` (`evolve_r0` beats it 31–8,
+42–4 and 39–5 at R=7, 12 and 20); "train on the hardest case, not the average"
+(the best player was tuned on the easiest); the "transfer gap" at R=20 (54–7
+on 308 boards, where June had 30); and the 2026-06-13 explanation of that gap
+(the rerun "at matched 22%-dead density" had 1% dead).
+
+**What stands:** the rest of June's lab order, scored again on 280 boards a size
+instead of 20. Opponent inputs help the net tuned at R=20 (`ring2_r20` over
+`ring1_r20_noanchor`), and training against one strong opponent scores worse
+(`ms_ring2_vs_champ` under `ms_ring2`). That is one training run each.
+
+**Added:** the evolved players' genomes, in `python/flux_v2/evolved.json`
+(`2d52f96`). They had been on one machine only.
+
+**Questions opened:** a faster solve that is still exact; what made `evolve_r0`
+better (400 generations, small open boards, or luck of the run).
 
 ## [2026-06-13 | loop | opponent-awareness REGULARIZES train-at-hardest (ring2_r20 0.721)]
 
@@ -97,6 +140,9 @@ training). Campaign continues.
 ## [2026-06-13 | loop | new champion evolve_r0_r20 (0.746) — train-at-hardest beats multi-scale]
 
 **Touched pages:** [[topics/v2-champion-lab]] [[topics/v2-beat-the-solver-plan]] [[log]]
+
+*[2026-12-26: wrong: `evolve_r0` is better on the same boards, and "train on the hardest case" is
+not shown. See the top entry.]*
 
 Surprise leader: the **single-scale R=20-tuned** Ring 0 run (`ring0_r20`)
 transfers DOWN to small boards better than the multi-scale `ms_ring0`, and is
@@ -192,6 +238,8 @@ detached, LLM-free heartbeat that runs the pipeline and is the sole git driver
 (commits the board page + narrative). A 10-min loop adds intelligence
 (propose experiments, promote winners, narrate). 16 experiments seeded; two
 running.
+
+*[2026-12-26: wrong: this ran with 15 dead cells at every size, not at 22%. See the top entry.]*
 
 **Eval-condition correction:** evaluating `evolve_r0` (the first-session R=7
 champion) across R=7/12/20 at *matched* 22%-dead density gives R7=62% / R12=60%

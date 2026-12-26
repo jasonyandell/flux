@@ -2,7 +2,7 @@
 title: v2 edge-loop emergence (lightning diffusion modes)
 kind: topic
 first_seen: 2026-05-14
-last_updated: 2026-05-16
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -11,13 +11,13 @@ status: active
 This page's "final ranking" of `sum > attn ≈ sum > max > loop > sum_pw` was
 the May-14 conclusion from single-direction tournaments. Overnight matched-
 pair experiments the next day ([[v2-overnight-research|v2-overnight-research]])
-established a 6pp seat-bias noise floor that invalidated several of the
-close gaps here. The May-15 non-throttled ranking was:
+showed that several of the close gaps here were luck. The non-throttled
+ranking, replayed on 2026-12-26, is:
 
-> `wave_long` > `sum` > `bfs` ≈ `max` >> `attn` >> `pulse` / `pulse_stagger`
+> `sum_long` > `wave_long` > `sum` > `bfs` > `max` >> `attn` >> `pulse`
 
-`attn` did *not* hold its tie with `sum` once seat-bias was removed —
-matched-pair `sum` beat `attn` 87-6 over 100 games. Keep this page for the
+`attn` did *not* hold its tie with `sum`: `sum` won 206 boards from both
+seats and `attn` none, of 308. Keep this page for the
 mechanism story (uniform-Bellman vs max-aggregation, the structural 3-loop
 curl, attention as reservoir-with-release) and the PPO reward-shape deep
 dive; treat its head-to-head tables as historical.

@@ -2,23 +2,58 @@
 title: v2 overnight autonomous research
 kind: topic
 first_seen: 2026-05-15
-last_updated: 2026-05-15
-status: in-progress
+last_updated: 2026-12-26
+status: active
 ---
 
-## Follow-up (2026-05-15 PM)
+## Current ranking (replayed 2026-12-26)
 
-The "corrected final ranking" below — `wave_long > sum > bfs ≈ max >>
-attn >> pulse/pulse_stagger` — is now superseded at the top by
-`lightning_sum_throttled` (one-slot-per-cell cap on top of sum-mode
-potential). Throttled beats both `bfs` (7/7 coherent, p≈0.016) and
-vanilla `sum` (9/9 coherent, p≈0.004) at R=25 P=12 40%-dead matched
-pairs. See [[v2-temporal-strategy]] for the framing that produced it
-and the validation experiments. Also revises one of this page's
-implicit framings: bfs's "only converter in mixed-strategy big-zoo"
-status was a property of the *21-strat FFA* condition specifically;
-in 2-strategy head-to-head, `sum` already beats `bfs` (5/5 coherent,
-p≈0.063 borderline) and `throttled-sum` beats both.
+> `lightning_sum_throttled` >> `lightning_sum_long` > `lightning_wave_long` > `lightning_sum` > `bfs` > `lightning` (max) >> `lightning_attn` >> `lightning_pulse`
+
+R=20, 6 seats, 10% dead (126 cells), 6000 ticks, fresh boards, each played
+twice with the seats swapped. "Won" counts the boards one solver won from
+both seats.
+
+| pair | won | boards | in May 2026 |
+|---|---:|---:|---|
+| `lightning_sum_throttled` – `lightning_sum` | 65–1 | 308 | 9–0 of 20 (R=25, P=12, 40% dead) |
+| `lightning_sum_throttled` – `bfs` | 86–2 | 308 | 7–0 of 20 (same) |
+| `lightning_sum_throttled` – `sum`, γ=0.94 | 49–2 | 308 | not played |
+| `lightning_wave_long` – `sum`, γ=0.94 | 0–15 | 308 | not played |
+| `lightning_wave_long` – `lightning_sum` | 56–16 | 924 | 6–0 of 50 |
+| `sum`, γ=0.94 – γ=0.85 | 65–14 | 924 | 5–1 of 40 |
+| `lightning_sum_wave` – `lightning_sum` (the gate alone) | 0–5 | 308 | 0–0 of 40 |
+| `lightning_sum` – `bfs` | 43–3 | 308 | 6–1 of 40 |
+| `lightning_sum` – `lightning` (max) | 68–1 | 308 | 9–0 of 40 |
+| `bfs` – `lightning` (max) | 38–2 | 308 | not played |
+| `max`, γ=0.94 – γ=0.85 | 1–48 | 308 | 0–7 of 40 |
+| `lightning_sum` – `lightning_attn` | 206–0 | 308 | 87–6 in loose games |
+| `lightning_sum` – `lightning_pulse` | 271–0 | 308 | 19–0 in loose games |
+
+What the bigger samples add:
+
+- **May's order holds**, and `bfs` and `max` are not a tie: `bfs` is better.
+- **The long view's edge is real and smaller than it looked.** It wins 65
+  boards from both seats and loses 14, of 924: a net gain on about one
+  board in eighteen. May's 6–0 of 50 suggested one in eight.
+- **The wave gate is a handicap.** `wave_long` beats `sum` because of its long
+  view; the same view without the gate beats it 15–0 of 308.
+- **The deal decides most boards.** Of the boards where both games finished,
+  the same seats won both games on nine in ten, whoever sat in them.
+  That is what pairing removes.
+- **There is no even/odd seat bias.** Six copies of `lightning_sum` on
+  4,060 boards: the even seats win 50.1% of the 3,694 finished games (95%
+  interval 48.5 to 51.8); by seat 618, 628, 582, 601, 652 and 613 wins. The
+  47–53 split of May was luck in 94 games.
+- **The order was wrong in the code from 2026-05-15 to 2026-12-26**, when a
+  warm start left the solvers with a stale field: `wave_long` lost to `sum`
+  8–36 and γ=0.94 to γ=0.85 14–30. See [[v2-vectorized]].
+
+Throttling (one outflow slot per cell on top of the `sum` potential) came
+from the framing in [[v2-temporal-strategy]].
+
+The rest of this page is the May log, kept for its experiments. Where it
+disagrees with the table above, the table holds.
 
 ## Charter
 
@@ -29,24 +64,23 @@ night." Constraint: no single run over 30 minutes wallclock.
 
 ## Protocol for future overnight research (LEARNED THE HARD WAY)
 
-Exp 22 measured the noise floor: 6pp seat bias with identical solvers
-at R=20 10% dead. To detect a real algorithmic effect over this,
+A hundred loose games move by ±10 points on luck alone, and the deal
+decides nine finished boards in ten. To detect a real algorithmic effect,
 experiments must do ONE OF:
 
 1. **Matched-pair design**: for each random board seed, run BOTH
    `solver_A vs solver_B` and `solver_B vs solver_A` and compare
-   same-board outcomes. Differences within a pair eliminate seat
-   bias. (Exp 20 used this pooling — it's why we could see that
-   wave_long was within noise.)
+   same-board outcomes. Differences within a pair eliminate the luck
+   of the deal. (Pooling both orders and then counting games, as exp 20
+   did, does not: count boards won from both seats.)
 
 2. **Rotate seat positions**: instead of fixed alternating, randomly
    permute which seats get solver_A vs solver_B each game. Across
-   many games the seat bias averages out.
+   many games the luck of the deal averages out, slowly.
 
-3. **Look for big effects (>>6pp)**: 50%/50% vs 47%/53% is
-   indistinguishable from baseline. 50%/50% vs 7%/93% (attn case)
-   is decisive. Don't trust 5-10pp gaps from any sample size — even
-   100 games can't reliably distinguish them from seat bias.
+3. **Look for big effects**: 47%/53% is indistinguishable from a tie at
+   100 games; 7%/93% (attn case) is decisive. Write the interval next to
+   the share.
 
 4. **Run ≥100 games per cell, ideally ≥200**. Smaller samples are
    useless. Multiple "wave_long wins 8/10 (80%)" or "13/20 (65%)"
@@ -56,8 +90,8 @@ Also:
 
 - **Don't trust the first matchup's number** — pool both seat
   orderings before believing anything.
-- **A solver vs itself is the right baseline** — produces the noise
-  floor, including any sampler asymmetries.
+- **A solver vs itself is the right baseline**, if it is run long enough
+  to have an interval of its own. Exp 22's was not (see its note).
 - **Stalemates matter** — 20%+ dead density at R=20 produces 70%
   stalemate rate which kills any matchup. Stay at 5-15% dead for
   decisive comparisons.
@@ -93,17 +127,14 @@ was tried, what happened, what I concluded, what came next.
    sum specifically outperforms a clear cluster of variants by
    massive margins. It's only the *top* of the rankings that's
    crowded.
-9. **The noise floor is real and measurable.** Exp 22 (the
-   methodological capstone): sum vs sum self-play, 100 games →
-   even seats win 47%, odd seats win 53%. **Identical solvers
-   produce a 6pp seat-position gap.** This explains why all the
-   close 47-53% wave_long results were indistinguishable from
-   ties: they ARE indistinguishable. To detect a real effect under
-   this setup, you need >6pp gap with rotated seats, or matched
-   pairs. Future overnight work should use that protocol.
+9. **A hundred loose games cannot see these differences.** Exp 22: sum vs
+   sum self-play, 100 games → even seats win 47%, odd seats 53%. The
+   close 47-53% wave_long results were indistinguishable from ties. To
+   detect a real effect, use matched pairs. (May read exp 22 as a "6pp
+   seat bias". It was luck; see its note.)
 10. **Matched-pair analysis (exp 23-24) recovers signals that raw
     100-game samples couldn't see.** The "tied top cluster" was
-    actually a clean hierarchy hidden by seat bias:
+    actually a clean hierarchy hidden by the luck of the deal:
     - wave_long vs sum: wave_long 6/6 of coherent (p≈0.016)
     - sum vs bfs: sum 6/7 of coherent (p≈0.06)
     - sum vs max: sum 9/9 of coherent (p≈0.002)
@@ -134,8 +165,8 @@ was tried, what happened, what I concluded, what came next.
 4. **Sample sizes matter a lot.** 8- and 10-game samples produced
    30-pt swings in win rate for the same configs across reruns.
    Future sweeps want ≥30 games per cell at minimum.
-5. **Seat-position bias** in the board sampler outweighs algorithm
-   choice in some samples. Future tournaments should rotate seats.
+5. **The deal outweighs algorithm choice** on most boards. Future
+   tournaments should play every board from both seats.
 6. **PPO via attn** was abandoned. The architectural ideas
    (slot-equivariant pair heads, transit-credit shaping) work,
    but the structural prior (attack + loop heads) underperforms
@@ -1049,6 +1080,13 @@ The top tier are all within ~10pp of each other. The bottom tier is
 ---
 
 ## Exp 22 — sum vs sum self-play baseline (THE NOISE FLOOR)
+
+**Note, 2026-12-26: this section reads luck as a cause.** 44 to 50 in 94
+games is what two equal sides give (the 95% interval is ±10 points). Six
+copies of `lightning_sum` on 4,060 boards split 50.1 to 49.9 (95% interval
+48.5 to 51.8 for the even seats).
+The advice that follows from it, matched pairs, is right for another
+reason: the deal decides nine finished boards in ten.
 
 The methodological capstone of the night. Ran sum vs sum, six identical
 seats, 100 games at R=20 10% dead. Any seat-win difference here is

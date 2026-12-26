@@ -1,0 +1,91 @@
+{
+ "evolve_r0": {
+  "ring": 0,
+  "about": "Ring 0, R=7 with 15 dead cells, 400 generations. The best evolved player (2026-12-26).",
+  "genome": {
+   "gamma": 0.8600491805801932,
+   "weak_bonus": 0.004826171461030123,
+   "expand_bonus": 1.317560744227337,
+   "defense_bonus": 0.586991435639549,
+   "fanout_eps": 3.862751035438322e-05,
+   "throttle": 1.4226138117257257
+  }
+ },
+ "evolve_r1": {
+  "ring": 1,
+  "about": "Ring 1, R=7 with 15 dead cells, 133 generations. Weak on big boards: 1-138 of 308 at R=20.",
+  "genome": {
+   "gamma": 0.8463344930683103,
+   "w_weak": 0.9012921973096669,
+   "w_enemy": -0.3236355092064589,
+   "w_expand": 0.9321533291116464,
+   "w_defense": -0.17641491380821536,
+   "w_enemy_strong": 0.3523412725400069,
+   "w_mine": -0.003852475767502401,
+   "relay_margin": -0.05390738000257348,
+   "fanout_eps": 0.0,
+   "atk_bias": 1.1678073668358913,
+   "atk_pot": 0.7451039420362192,
+   "atk_weak": -0.05472724144775218,
+   "rank_tier": 896.054872232229,
+   "rank_pot_attack": -0.6499329703736226,
+   "rank_pot_relay": 1.0764528851107134,
+   "rank_press": -0.5013987307384727,
+   "rank_weak": -0.8912127438825712,
+   "thr_base": 1.0108867271604958,
+   "thr_frontier": -0.3786083110482946
+  }
+ },
+ "evolve_r0_ms": {
+  "ring": 0,
+  "about": "Ring 0, R=7, 12 and 20 at 22% dead, 150 generations. The lab's ms_ring0.",
+  "genome": {
+   "gamma": 0.6090634556429656,
+   "weak_bonus": 1.5777223900446906,
+   "expand_bonus": 2.660939830805785,
+   "defense_bonus": 0.03390209677311207,
+   "fanout_eps": 0.0,
+   "throttle": 1.0
+  }
+ },
+ "evolve_r0_r20": {
+  "ring": 0,
+  "about": "Ring 0, R=20 at 22% dead, 120 generations. The lab's ring0_r20, June's champion.",
+  "genome": {
+   "gamma": 0.7457714657486668,
+   "weak_bonus": 0.4513611607156209,
+   "expand_bonus": 1.2233701804729713,
+   "defense_bonus": 0.7771939782324354,
+   "fanout_eps": 0.07511386310158483,
+   "throttle": 1.2789208297994403
+  }
+ },
+ "evolve_r2_ms": {
+  "ring": 2,
+  "about": "Ring 2, R=7, 12 and 20 at 22% dead, 150 generations. The lab's ms_ring2, the best learned policy.",
+  "genome": {
+   "gamma": 0.8532136306551825,
+   "w_weak": 0.884148987235717,
+   "w_enemy": -0.030527344173899455,
+   "w_expand": 0.6365890592997987,
+   "w_defense": -0.4285849249972106,
+   "w_enemy_strong": 0.14045560528283482,
+   "w_mine": 0.003936879016892877,
+   "relay_margin": -0.07070403253651988,
+   "fanout_eps": 0.04351436757605821,
+   "atk_bias": 0.695533676151888,
+   "atk_pot": -0.2777932531729973,
+   "atk_weak": 0.5533473033767711,
+   "rank_tier": 882.6408860509321,
+   "rank_pot_attack": 0.2126846497835928,
+   "rank_pot_relay": 1.0858302727620033,
+   "rank_press": 0.5361896710399452,
+   "rank_weak": -0.08962174035875478,
+   "thr_base": 0.6338480778665573,
+   "thr_frontier": -0.762736293201361,
+   "w_opp_def": 0.01985566654738856,
+   "atk_opp": -0.3067046607023095,
+   "rank_opp": -0.05992842865679529
+  }
+ }
+}

@@ -3,8 +3,8 @@
 Self-contained (μ, λ) evolution strategy, no external optimizer deps, fully
 offline. Fitness is matched-pair performance against a frozen opponent
 (default: the reigning champion `lightning_sum_throttled`) on a FIXED set of
-deterministic boards — common random numbers, so candidate comparisons sit
-far below the 6pp seat-bias noise floor that plagues fresh-board win rates.
+deterministic boards — common random numbers, so candidates are compared on
+the same deals. On fresh boards the deal decides most games.
 
 Ring 0: the champion's own scalar knobs (gamma, weak/expand/defense bonuses,
         fanout_eps, throttle) — the class trivially contains the champion.
@@ -56,7 +56,6 @@ from flux_v2.ring1 import (
     GENOME_NAMES as R1_NAMES,
     champion2_vector,
     champion_vector,
-    clear_field_caches,
     genome2_bounds,
     genome_bounds,
     make_field2_solver,
@@ -151,7 +150,6 @@ def _play(state0, cand_fn, opp_fn, cand_seats: set[int], cfg: dict,
       score 1.0/0.0 decisive win/loss for the candidate, 0.5 timeout;
       share = candidate cell share among player-owned cells at the end.
     """
-    clear_field_caches()
     state = copy_state(state0)
     rng = np.random.default_rng(game_seed)
     P = cfg["num_players"]
@@ -421,6 +419,11 @@ def _eval_one_radius(best_vec, ring, cfg, radius, num_dead, max_ticks,
             "sign_p": pval}
 
 
+# What a player is scored in: the boards, the seats and the rules.
+WORLD_KEYS = ("num_players", "num_dead_cells", "dead_frac", "ai_period_ticks",
+              "max_ticks", "edge_alpha", "connect_mode")
+
+
 def _eval_suite(best_vec, ring, cfg, radii, dead_frac, fixed_dead, base_ticks,
                 pairs, seed):
     """Per-radius holdout suite → dict for the leaderboard. The aggregate score
@@ -438,7 +441,8 @@ def _eval_suite(best_vec, ring, cfg, radii, dead_frac, fixed_dead, base_ticks,
     # champion that wins at R=7 and loses at R=20 doesn't top a robust one.
     score = 0.5 * agg + 0.5 * worst
     return {"opponent": cfg["opponent"], "radii": list(radii), "per_radius": per,
-            "mean_win_rate": agg, "worst_win_rate": worst, "score": score}
+            "mean_win_rate": agg, "worst_win_rate": worst, "score": score,
+            "world": {k: cfg.get(k) for k in WORLD_KEYS}}
 
 
 def _confirm(best_vec, ring, cfg, pairs: int, seed: int, radii=None,
@@ -513,7 +517,9 @@ def main() -> None:
                          "and exit (use with --resume)")
     ap.add_argument("--eval-suite", action="store_true",
                     help="with --resume + --confirm-pairs: evaluate per-radius "
-                         "across --eval-radii and print an EVALJSON line")
+                         "across --eval-radii and print an EVALJSON line. The "
+                         "world (seats, --dead-frac, ticks, edges) comes from "
+                         "this command line, not from the checkpoint")
     ap.add_argument("--eval-radii", type=str, default="7,12,20",
                     help="radii for the eval suite leaderboard metric")
     ap.add_argument("--eval-opponent", type=str, default="",
@@ -533,6 +539,7 @@ def main() -> None:
         "anchor_coef": args.anchor_coef,
         "radii": radii, "dead_frac": dead_frac,
     }
+    world = {k: cfg[k] for k in WORLD_KEYS}
 
     out = Path(args.out) if args.out else DEFAULT_CKPT_DIR / f"ring{args.ring}.json"
     rng = np.random.default_rng(args.seed)
@@ -574,6 +581,14 @@ def main() -> None:
         eval_radii = [int(r) for r in args.eval_radii.split(",") if r.strip()]
         if args.eval_opponent:
             cfg = {**cfg, "opponent": args.eval_opponent}
+        if args.eval_suite:
+            # Every player is scored in the same world. Until 2026-12-26 this
+            # took the checkpoint's own training settings, so evolve_r0 was
+            # scored on boards 1 to 9% blocked and ranked against players
+            # scored on boards 22% blocked.
+            if dead_frac is None:
+                ap.error("--eval-suite needs --dead-frac: name the boards")
+            cfg = {**cfg, **world}
         _confirm(best_vec, args.ring, cfg, args.confirm_pairs, args.seed,
                  radii=eval_radii if args.eval_suite else cfg["radii"],
                  dead_frac=cfg.get("dead_frac"),
