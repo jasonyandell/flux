@@ -56,7 +56,6 @@ from flux_v2.ring1 import (
     GENOME_NAMES as R1_NAMES,
     champion2_vector,
     champion_vector,
-    clear_field_caches,
     genome2_bounds,
     genome_bounds,
     make_field2_solver,
@@ -151,7 +150,6 @@ def _play(state0, cand_fn, opp_fn, cand_seats: set[int], cfg: dict,
       score 1.0/0.0 decisive win/loss for the candidate, 0.5 timeout;
       share = candidate cell share among player-owned cells at the end.
     """
-    clear_field_caches()
     state = copy_state(state0)
     rng = np.random.default_rng(game_seed)
     P = cfg["num_players"]

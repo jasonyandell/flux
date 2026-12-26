@@ -1,12 +1,8 @@
 """Gate 2 of the beat-the-solver plan: the Ring 1 field policy at
 champion-init must reproduce `lightning_sum_throttled` action-for-action
-across live game states (same pot warm-start trajectory, same picker RNG
-consumption). See wiki/topics/v2-beat-the-solver-plan.md — failure here is
-an implementation bug by definition.
-
-Both policies warm-start their Bellman solve from their own previous-tick
-field, so each must be called exactly once per (state, seat) — the driver
-below uses the champion call that's being compared to also advance the game.
+across live game states (same field, same picker RNG consumption). See
+wiki/topics/v2-beat-the-solver-plan.md — failure here is an implementation
+bug by definition.
 
 Also sanity-checks that the genome's extra degrees of freedom are live
 (a perturbed genome diverges from the champion somewhere).
@@ -25,7 +21,6 @@ from flux_v2 import apply_actions, tick
 from flux_v2.ring1 import (
     GENOME_NAMES,
     champion_vector,
-    clear_field_caches,
     field_policy_actions,
 )
 from flux_v2.solver_lightning import lightning_solver_actions
@@ -47,7 +42,6 @@ def _drive_and_compare(radius, num_players, num_dead, seed, ai_steps,
     with an identically-seeded RNG; report mismatching cells to on_diff."""
     rng_board = np.random.default_rng(seed)
     state, _ = _build_initial_state(radius, num_players, num_dead, rng_board)
-    clear_field_caches()
     for t in range(ai_steps):
         per_seat = []
         for seat in range(num_players):

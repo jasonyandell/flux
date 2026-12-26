@@ -17,10 +17,8 @@ same desired mask, same picker RNG consumption). That property is the Gate 2
 reproduction test in tests/test_v2_ring1_parity.py — failure there is an
 implementation bug by definition.
 
-Caches: like `compute_potential`, the Bellman solve warm-starts from the
-previous AI tick's field. Call `clear_field_caches()` between games (the
-evolve harness does) so games stay deterministic and `id()` reuse across
-boards can't contaminate warm starts.
+The field is solved afresh every turn, so a player's move is a function of the
+state, the seat and the picker's random draws (tests/test_v2_solver_is_pure.py).
 """
 from __future__ import annotations
 
@@ -33,7 +31,6 @@ from .solver_vec import (
     _actions_from_desired,
     _compute_potential_core,
     _inbound_enemy_pressure,
-    _pot_warm_cache,
 )
 from .state import (
     ACTION_NOOP,
@@ -181,56 +178,26 @@ def describe(vector: np.ndarray) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Field computation (same warm-start semantics as compute_potential)
+# Field computation: solved afresh every turn, as in compute_potential
 # ---------------------------------------------------------------------------
 
-_field_warm_cache: dict = {}
-# Separate warm-start cache for the opponent field so its solve can't collide
-# with the seat's own field cache (same id(neighbors)/seat, different field).
-_opp_warm_cache: dict = {}
-_WARM_ITERS = 4
-_COLD_ITERS = 32
+_MAX_ITER = 32
 _TOL = 1e-4
 
 
-def clear_field_caches() -> None:
-    """Reset warm-start caches (ours and the solver's) — call between games."""
-    _field_warm_cache.clear()
-    _opp_warm_cache.clear()
-    _pot_warm_cache.clear()
-
-
-def _potential_from_intrinsic(
-    state: State, seat: int, intrinsic: np.ndarray, gamma: float,
-    cache: dict = _field_warm_cache, tag: str = "",
-) -> np.ndarray:
-    # `tag` distinguishes the seat's own field ("") from the opponent field
-    # ("opp") so they warm-start from separate caches and never collide.
-    cache_key = (id(state.neighbors), int(seat), tag)
-    prev = cache.get(cache_key)
-    if prev is not None and prev.shape == intrinsic.shape:
-        init_pot = prev
-        iters = _WARM_ITERS
-    else:
-        init_pot = intrinsic
-        iters = _COLD_ITERS
-    pot = _compute_potential_core(
+def _potential_from_intrinsic(state: State, intrinsic: np.ndarray, gamma: float) -> np.ndarray:
+    return _compute_potential_core(
         np.ascontiguousarray(state.owner, dtype=np.int32),
         np.ascontiguousarray(intrinsic, dtype=np.float32),
-        np.ascontiguousarray(init_pot, dtype=np.float32),
         np.ascontiguousarray(state.neighbors, dtype=np.int32),
         np.ascontiguousarray(state.edge_pressure, dtype=np.float32),
         _OPPOSITE_SLOT_ARR_VEC,
         float(gamma),
-        int(iters),
-        float(_TOL),
+        _MAX_ITER,
+        _TOL,
         1,  # mode_id: sum
         int(DEAD),
     ).astype(np.float32, copy=False)
-    if len(cache) > 256:
-        cache.clear()
-    cache[cache_key] = pot
-    return pot
 
 
 # ---------------------------------------------------------------------------
@@ -274,12 +241,8 @@ def opp_potential(
     weak_bonus: float = 1.0, expand_bonus: float = 0.6,
 ) -> np.ndarray:
     """Sum-Bellman propagation of `opp_intrinsic`, using the same frozen
-    operator as the seat's own field but a SEPARATE warm-start cache (tag
-    "opp") so it cannot contaminate the seat's pot trajectory."""
-    intrinsic = opp_intrinsic(state, seat, weak_bonus, expand_bonus)
-    return _potential_from_intrinsic(
-        state, seat, intrinsic, gamma, cache=_opp_warm_cache, tag="opp",
-    )
+    operator as the seat's own field."""
+    return _potential_from_intrinsic(state, opp_intrinsic(state, seat, weak_bonus, expand_bonus), gamma)
 
 
 # ---------------------------------------------------------------------------
@@ -352,7 +315,7 @@ def field_policy_actions(
     intrinsic[is_dead] = 0.0
 
     # ---- Bellman (frozen operator) -----------------------------------------
-    pot = _potential_from_intrinsic(state, seat, intrinsic, float(g[_IDX["gamma"]]))
+    pot = _potential_from_intrinsic(state, intrinsic, float(g[_IDX["gamma"]]))
 
     # ---- slot classification ----------------------------------------------
     nb = state.neighbors
@@ -509,7 +472,6 @@ __all__ = [
     "champion_vector",
     "genome_bounds",
     "describe",
-    "clear_field_caches",
     "field_policy_actions",
     "make_field_solver",
     # Ring 2
