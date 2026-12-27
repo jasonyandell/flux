@@ -155,6 +155,22 @@ def genome_bounds() -> tuple[np.ndarray, np.ndarray]:
     return lo, hi
 
 
+# One mutation step past these from evolve_r0 loses nearly every game
+# (2026-12-27, wiki/topics/v2-champion-lab.md), and a mutant steps in every gene
+# at once, so almost none survive unless the search stays inside.
+CLIFFS = {"w_mine": (0.0, 0.0), "relay_margin": (-0.2, 0.0),
+          "w_weak": (0.0, 3.0), "w_enemy": (0.0, 2.0),
+          "w_enemy_strong": (0.0, 2.0)}
+
+
+def off_cliffs(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The same bounds, kept on the safe side of CLIFFS."""
+    lo, hi = lo.copy(), hi.copy()
+    for name, (a, b) in CLIFFS.items():
+        lo[_IDX[name]], hi[_IDX[name]] = a, b
+    return lo, hi
+
+
 def champion2_vector() -> np.ndarray:
     """Ring 2 champion-init: the Ring 1 champion padded with 3 zero opp
     weights. With the opp weights zero, `field_policy2_actions` skips the

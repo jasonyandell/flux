@@ -61,6 +61,7 @@ from flux_v2.ring1 import (
     genome_bounds,
     make_field2_solver,
     make_field_solver,
+    off_cliffs,
 )
 from flux_v2.solver_lightning import lightning_solver_actions
 from flux_v2.state import copy_state
@@ -519,6 +520,9 @@ def main() -> None:
                     help="ring 1 only: start at this Ring 0 player of "
                          "flux_v2/evolved.json, e.g. evolve_r0, not at "
                          "lightning_sum_throttled")
+    ap.add_argument("--off-cliffs", action="store_true",
+                    help="ring 1 only: keep the genes in ring1.CLIFFS where "
+                         "one step does not lose the game")
     ap.add_argument("--dom-coef", type=float, default=0.2,
                     help="weight of the cell-share margin term in fitness")
     ap.add_argument("--anchor-coef", type=float, default=0.0,
@@ -560,6 +564,10 @@ def main() -> None:
         if args.ring != 1 or player["ring"] != 0 or args.anchor_coef:
             ap.error("--init takes a Ring 0 player into ring 1, without an anchor")
         x0 = from_ring0(player["genome"])
+    if args.off_cliffs:
+        if args.ring != 1:
+            ap.error("--off-cliffs is for ring 1")
+        lo, hi = off_cliffs(lo, hi)
     cfg = {
         "radius": radii[0], "num_players": args.num_players,
         "num_dead_cells": args.num_dead_cells,
@@ -568,6 +576,7 @@ def main() -> None:
         "opponent": args.opponent, "dom_coef": args.dom_coef,
         "anchor_coef": args.anchor_coef,
         "radii": radii, "dead_frac": dead_frac, "init": args.init,
+        "off_cliffs": args.off_cliffs,
     }
     world = {k: cfg[k] for k in WORLD_KEYS}
 
