@@ -2,11 +2,19 @@
 title: v2 wave gate is temporal-null — why sum_long wins and the gate doesn't, why throttle is different
 kind: topic
 first_seen: 2026-05-16
-last_updated: 2026-05-16
+last_updated: 2026-12-27
 status: active
 ---
 
-## TL;DR
+## December replay
+
+The May hypothesis below overstates the evidence. At R=20 the gate lost
+0–15 on 308 boards against the ungated long field. At the shorter horizon
+it went 0–5, inconclusive. Zero decisive pairs in May could not establish
+invariance. The December replay also overturned the supposed seat-bias
+floor. See [[../questions/open|open questions]] for the current comparison.
+
+## May hypothesis
 
 The wave gate (the 60%-MAX strength threshold in `sum_wave` /
 `wave_long`) is a **temporal** modulation of when a cell fires. It
@@ -186,8 +194,7 @@ null:
   receive integrated inflow; if anything, longer paths smooth phase
   shifts more.
 - **Seed variation prediction.** Same null on every seed. The gate's
-  effect on any individual game is small; matched-pair noise (6pp
-  seat bias floor) dominates. Coherent decisions stay at 0.
+  effect on any individual game is small; board variation dominates. Coherent decisions stay at 0.
 - **Larger fraction of contested cells** (high dead-cell %, dense
   fronts) — slightly more "below-threshold" cells, slightly stronger
   gate effect, but still washed out by sum aggregation. Predicted
@@ -234,9 +241,7 @@ correlated timing changes.
 The empirical replication itself (predictions 1-4) — none have been
 run. The original sample size for the 0/0 finding was small (exp 25 had
 6 board-coherent decisions total), so the matched-pair n needs to
-go up before "null" is a confident claim. With ≥20 matched pairs at
-R=25, the noise floor is well-characterised and even a small non-null
-effect would surface.
+go up before "null" is a confident claim. At R=25 report decisive pairs and uncertainty, since even 20 pairs may yield few decisions.
 
 A second open thread: does the gate matter for **learned** policies?
 A policy that conditions its firing decision on cell strength (the
