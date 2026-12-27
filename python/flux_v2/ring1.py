@@ -166,6 +166,9 @@ CLIFFS = {"w_mine": (0.0, 0.0), "relay_margin": (-0.2, 0.0),
 def off_cliffs(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The same bounds, kept on the safe side of CLIFFS."""
     lo, hi = lo.copy(), hi.copy()
+    if len(lo) == GENOME2_DIM:
+        # Negative defense and attack steps collapsed against evolve_r1_ms.
+        lo[_IDX2["w_opp_def"]] = lo[_IDX2["atk_opp"]] = 0.0
     for name, (a, b) in CLIFFS.items():
         lo[_IDX[name]], hi[_IDX[name]] = a, b
     return lo, hi

@@ -1,4 +1,4 @@
-"""Evolve a flux v2 champion — Rings 0 and 1 of the beat-the-solver plan.
+"""Evolve a flux v2 champion — Rings 0, 1 and 2 of the beat-the-solver plan.
 
 Self-contained (μ, λ) evolution strategy, no external optimizer deps, fully
 offline. Fitness is matched-pair performance against a frozen opponent
@@ -12,6 +12,9 @@ Ring 1: the field-policy genome from flux_v2.ring1 (neural intrinsic +
         readout + per-cell throttle around the frozen Bellman operator) —
         initialized at the champion exactly (Gate 2 parity is tested in
         tests/test_v2_ring1_parity.py).
+
+Ring 2: Ring 1 plus opponent defense, attack and ranking weights. With
+        --init evolve_r1_ms these start at zero, preserving Ring 1 actions.
 
 Per-game score: 1 / 0 for a decisive win / loss, 0.5 for timeout, plus a
 small cell-share margin term — both stalemate pathologies (waste-bound and
@@ -517,11 +520,11 @@ def main() -> None:
     ap.add_argument("--connect-mode", choices=("retry", "carve"), default="retry")
     ap.add_argument("--opponent", type=str, default="lightning_sum_throttled")
     ap.add_argument("--init", type=str, default="",
-                    help="ring 1 only: start at this Ring 0 player of "
+                    help="rings 1 and 2: start at the preceding ring player in "
                          "flux_v2/evolved.json, e.g. evolve_r0, not at "
                          "lightning_sum_throttled")
     ap.add_argument("--off-cliffs", action="store_true",
-                    help="ring 1 only: keep the genes in ring1.CLIFFS where "
+                    help="rings 1 and 2: restrict mutation bounds so that "
                          "one step does not lose the game")
     ap.add_argument("--dom-coef", type=float, default=0.2,
                     help="weight of the cell-share margin term in fitness")
@@ -561,11 +564,15 @@ def main() -> None:
     if args.init:
         player = json.loads((REPO_ROOT / "python" / "flux_v2" / "evolved.json")
                             .read_text())[args.init]
-        if args.ring != 1 or player["ring"] != 0 or args.anchor_coef:
-            ap.error("--init takes a Ring 0 player into ring 1, without an anchor")
-        x0 = from_ring0(player["genome"])
-    if args.off_cliffs and args.ring != 1:
-        ap.error("--off-cliffs is for ring 1")
+        if player["ring"] != args.ring - 1 or args.anchor_coef:
+            ap.error("--init needs a player one ring below, without an anchor")
+        if args.ring == 1:
+            x0 = from_ring0(player["genome"])
+        else:
+            x0 = np.array([player["genome"][name] for name in R1_NAMES] +
+                          [0.0] * (len(R2_NAMES) - len(R1_NAMES)))
+    if args.off_cliffs and args.ring == 0:
+        ap.error("--off-cliffs is for rings 1 and 2")
     cfg = {
         "radius": radii[0], "num_players": args.num_players,
         "num_dead_cells": args.num_dead_cells,

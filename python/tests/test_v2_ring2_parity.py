@@ -123,3 +123,16 @@ def test_ring2_rank_opp_diverges():
         on_diff=lambda t, s, bad: diverged.append((t, s)),
     )
     assert diverged, "rank_opp never diverged — throttle re-ranking is dead"
+
+
+def test_ring2_off_cliffs_preserves_ring1_and_limits_opponent_steps():
+    from flux_v2.ring1 import genome_bounds, genome2_bounds, off_cliffs
+
+    lo, hi = genome2_bounds()
+    safe_lo, safe_hi = off_cliffs(lo, hi)
+    expected_lo, expected_hi = off_cliffs(*genome_bounds())
+    np.testing.assert_array_equal(safe_lo[:-3], expected_lo)
+    np.testing.assert_array_equal(safe_hi[:-3], expected_hi)
+    np.testing.assert_array_equal(safe_lo[-3:], [0, 0, -3])
+    np.testing.assert_array_equal(safe_hi[-3:], [2, 3, 3])
+    np.testing.assert_array_equal(lo[-3:], [-2, -3, -3])

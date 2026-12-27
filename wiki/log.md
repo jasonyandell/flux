@@ -1778,3 +1778,11 @@ G=4 was the production sweet spot pre-optimizations. G=1 is the current choice w
 **Updated:** none.
 **Retired:** none.
 **Questions opened:** dumb AI stalemates against itself.
+
+## [2026-12-27 | roster 0165 | Ring 2 holds the lead over Ring 0]
+
+**Touched pages:** [[v2-champion-lab]]
+**Added:** Ring 2 warm start, six single-weight probes, training settings,
+frozen vector and two matched suites against each predecessor.
+**Updated:** Ring 1 remains the research player. Ring 2 swept 87–32 against
+Ring 0 across both seeds, one fewer sweep than Ring 1.

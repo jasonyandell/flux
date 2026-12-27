@@ -58,6 +58,61 @@ _Updated 2026-12-27 · baseline `lightning_sum_throttled` = 0.50 · 0 running, 1
 | 12 | 0.675 | 68% | 67% | `ms_ring2_p12` | R7=67% R12=67% R20=69% | 22–5 of 600 |  |
 
 
+## 2026-12-27 · Does seeing the opponent widen the lead?
+
+The lead over `evolve_r0` held at 52.5% and 52.8% of decided games.
+Both-seat sweeps were 38–17 and 49–15, together 87–32 against Ring 1’s
+88–32 on the same boards. Head to head, Ring 2 scored 49.6% and 49.7%
+against Ring 1 (7–7 and 2–6 sweeps). Keep `evolve_r1_ms`.
+
+Ring 2 now accepts `--init evolve_r1_ms --off-cliffs`. The first 19 weights
+come from the named player in genome order. The three new weights start at
+zero, which skips the opponent field. On the first six training boards (two
+per radius, both seats), stepping each alone by ±4% of its original range
+gave these scores, counting a timeout as half a win.
+
+| Weight | Step size | Negative | Positive |
+|---|---:|---:|---:|
+| w_opp_def | 0.16 | 0% | 37.5% |
+| atk_opp | 0.24 | 12.5% | 54.2% |
+| rank_opp | 0.24 | 41.7% | 50.0% |
+
+So the search kept defense and attack nonnegative and allowed ranking
+either sign. Two searches used seed 165, population five, four generations
+each, 24 fixed boards (eight each at R7/12/20, 22% dead), against
+`evolve_r1_ms`. At sigma 0.04 the starting player stayed best. At 0.004
+generation two scored 0.525 versus 0.514 for the parent. Only this training
+winner went to holdout. All 22 genes could vary within the bounds, so this
+compares whole players and cannot isolate the effect of the opponent field.
+
+Each row uses 200 boards, both seats, five workers, EVAL_WORLD. Win rates
+exclude timeouts. Sweeps count boards won from both seats, Ring 2 first.
+Seed 20260613 is the lab holdout, 20261227 the independent repeat.
+
+| Seed | Opponent | R | W/L/timeout | Decided wins | Sweeps |
+|---|---|---:|---:|---:|---:|
+| 20260613 | `evolve_r1_ms` | 7 | 194/189/17 | 50.7% | 5–1 |
+| 20260613 | `evolve_r1_ms` | 12 | 190/201/9 | 48.6% | 2–6 |
+| 20260613 | `evolve_r1_ms` | 20 | 188/192/20 | 49.5% | 0–0 |
+| 20260613 | `evolve_r0` | 7 | 197/179/24 | 52.4% | 15–7 |
+| 20260613 | `evolve_r0` | 12 | 205/186/9 | 52.4% | 13–6 |
+| 20260613 | `evolve_r0` | 20 | 201/180/19 | 52.8% | 10–4 |
+| 20261227 | `evolve_r1_ms` | 7 | 193/193/14 | 50.0% | 1–3 |
+| 20261227 | `evolve_r1_ms` | 12 | 191/190/19 | 50.1% | 1–1 |
+| 20261227 | `evolve_r1_ms` | 20 | 184/193/23 | 48.8% | 0–2 |
+| 20261227 | `evolve_r0` | 7 | 209/177/14 | 54.1% | 22–6 |
+| 20261227 | `evolve_r0` | 12 | 200/185/15 | 51.9% | 15–6 |
+| 20261227 | `evolve_r0` | 20 | 198/181/21 | 52.2% | 12–3 |
+
+Frozen vector in `GENOME2_NAMES` order. To reproduce training with
+`python/scripts/evolve_champion.py`, use `--ring 2 --init evolve_r1_ms
+--off-cliffs --opponent evolve_r1_ms --radii 7,12,20 --dead-frac .22
+--boards 24 --seed 165 --workers 5 --pop 5 --generations 4 --replay-every 0
+--sigma .004`. Resume with `--confirm-pairs 200 --eval-suite --workers 5
+--dead-frac .22`, setting `--seed` and `--eval-opponent` as above.
+
+`[0.8105292917206086, 0.05592681243522517, 0.0, 1.9353958689487172, 0.682823089284449, 0.003986463852264852, 0.0, 0.0, 0.027008727063616976, 1.0440035412164146, -0.4653420083599863, -0.5546596525836782, 994.5874974612229, 1.0988332747126304, 0.4897839837965117, -0.47320539998391814, 0.20319844153102634, 0.6702772666793286, 0.3053045723859003, 0.0, 0.015241851327637326, -0.017721378362404196]`
+
 ## 2026-12-27 · A learned player beats evolve_r0
 
 `evolve_r1_ms` (lab run `ms_ring1_from_evolver0`) beats `evolve_r0` at every
