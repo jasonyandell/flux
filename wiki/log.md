@@ -6,6 +6,14 @@ last_updated: 2026-12-27
 status: active
 ---
 
+## [2026-12-27 | roster 0087 | a learned player beats evolve_r0]
+
+**Touched pages:** [[v2-champion-lab]] [[v2-beat-the-solver-plan]] [[index]]
+
+`evolve_r1_ms`, Ring 1 started at `evolve_r0` and kept off five fatal weights,
+beats it 49–17 and, on fresh boards, 39–15. The same search from
+`lightning_sum_throttled` lost 5–179: nearly every mutant fell off a cliff.
+
 ## [2026-12-27 | f8bbabb | Ring 0 trained against evolve_r0]
 
 [[v2-champion-lab]] records the matched holdout. The challenger swept 7 boards

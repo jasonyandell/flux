@@ -49,9 +49,10 @@ v2 research (freshest first):
   campaign board.** Persistent queue + scheduler
   (`python/scripts/champion_lab.py`) runs evolution experiments, evaluates
   every checkpoint across scales vs the baseline, and ranks a leaderboard;
-  at rest since 2026-06-16. Start here for current standings. Best evolved
-  player: `evolve_r0`; June's crown for `evolve_r0_r20` came from scoring
-  the two on different boards.
+  at rest since 2026-06-16. Start here for current standings. Best
+  player: `evolve_r1_ms`, 19 weights evolved from `evolve_r0`, which it beats
+  88–32 on boards won from both seats (2026-12-27). June's crown for
+  `evolve_r0_r20` came from scoring it and `evolve_r0` on different boards.
 - [[topics/v2-beat-the-solver-plan|v2-beat-the-solver-plan]] —
   **the active ML program** (2026-06-12). Diagnosis: the BC/PPO failures
   are an information gap — the champion is a global Bellman field plus a

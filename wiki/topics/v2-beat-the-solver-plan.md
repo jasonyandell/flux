@@ -2,7 +2,7 @@
 title: v2 beat-the-solver plan — superset ML over the champion
 kind: topic
 first_seen: 2026-06-12
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: active
 ---
 
@@ -350,7 +350,11 @@ First evolution + probe pass, R=7 P=6 dead=15 screen world unless noted.
 All numbers are provisional lab signal; official promotion is Todd's
 `eval_solvers.py`.
 
-**Standings (replayed 2026-12-26): the best evolved player is the first one,
+**Since 2026-12-27 a learned Ring 1 player, `evolve_r1_ms`, beats `evolve_r0`**:
+88–32 on boards won from both seats, of 1,200, about 53% of decided games
+([[v2-champion-lab]]).
+
+**Standings before it (replayed 2026-12-26): the best was the first one,
 `evolve_r0`.** June's campaign crowned `evolve_r0_r20`, because the lab had
 scored `evolve_r0` on nearly open boards and everyone else on boards 22% dead
 ([[v2-champion-lab]]). Head to head at 22% dead, boards won from both seats of
@@ -369,8 +373,7 @@ from `evolve_r0_r20` (tuned at R=20) scoring above `evolve_r0_ms` (tuned at
 R=7/12/20). That comparison holds: 19–4, 16–2 and 43–1 at the three sizes. But
 `evolve_r0` was tuned on the easiest boards of the three, small and open, and
 it beats both. It also had 400 generations against 120 and 150, so what made
-it better is open. The goal is a *learned* (Ring 1/2) policy that
-beats `evolve_r0` from both seats. Single-scale results below are the original
+it better is open. Single-scale results below are the original
 record.
 
 **Ring 0 — a real win at training scale.** ~230 generations of CMA-style
@@ -421,6 +424,10 @@ won and generalized; the richer one (Ring 1) lost. Start simple; add
 capacity only where a measured weakness gives it something to bite on.
 The champion's real exploitable flaw, found twice independently, is its
 zero defense term.
+
+**Corrected 2026-12-27.** Ring 1's search was part of the trouble: five of its
+weights sit beside cliffs, so most mutants scored nothing. Started at
+`evolve_r0` and kept off them, it wins, by a little ([[v2-champion-lab]]).
 
 **Highest-value next experiments** (replacing "let Ring 1 cook"):
 
