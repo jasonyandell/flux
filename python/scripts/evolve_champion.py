@@ -564,10 +564,8 @@ def main() -> None:
         if args.ring != 1 or player["ring"] != 0 or args.anchor_coef:
             ap.error("--init takes a Ring 0 player into ring 1, without an anchor")
         x0 = from_ring0(player["genome"])
-    if args.off_cliffs:
-        if args.ring != 1:
-            ap.error("--off-cliffs is for ring 1")
-        lo, hi = off_cliffs(lo, hi)
+    if args.off_cliffs and args.ring != 1:
+        ap.error("--off-cliffs is for ring 1")
     cfg = {
         "radius": radii[0], "num_players": args.num_players,
         "num_dead_cells": args.num_dead_cells,
@@ -615,6 +613,9 @@ def main() -> None:
         out = Path(args.resume)
         print(f"resumed gen {start_gen}, best {best_fit:.4f}: "
               f"{describe_diff(args.ring, best_vec)}")
+
+    if cfg.get("off_cliffs"):  # a resumed run keeps its bounds
+        lo, hi = off_cliffs(lo, hi)
 
     if args.confirm_pairs > 0:
         eval_radii = [int(r) for r in args.eval_radii.split(",") if r.strip()]
