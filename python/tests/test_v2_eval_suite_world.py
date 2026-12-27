@@ -89,3 +89,11 @@ def test_the_lab_leaves_out_a_score_that_does_not_name_its_boards(tmp_path, monk
         f.write("EVALJSON:" + json.dumps({**suite, "world": {"dead_frac": 0.22}}) + "\n")
     champion_lab._ingest_eval(job)
     assert [e["id"] for e in json.loads((tmp_path / "leaderboard.json").read_text())] == ["x"]
+
+
+def test_more_workers_play_the_same_games(tmp_path):
+    cfg = json.loads(_checkpoint(tmp_path / "a.json").read_text())["config"]
+    x0 = ec.ring_spec(0)[1]
+    one, two = (ec._eval_suite(x0, 0, cfg, [5], 0.22, None, 3000, 4, 1,
+                               workers=n) for n in (1, 2))
+    assert one == two

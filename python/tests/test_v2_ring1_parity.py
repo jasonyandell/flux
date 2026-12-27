@@ -24,6 +24,8 @@ from flux_v2.ring1 import (
     champion_vector,
     field_policy_actions,
     from_ring0,
+    genome_bounds,
+    off_cliffs,
 )
 from flux_v2.solver_lightning import lightning_solver_actions
 from scripts.run_v2_solver import SOLVERS, _build_initial_state
@@ -116,3 +118,10 @@ def test_ring1_contains_the_evolved_ring0_players(name):
         state = apply_actions(state, combined)
         for _ in range(5):
             state = tick(state)
+
+
+@pytest.mark.parametrize("name", sorted(_ring0_players()))
+def test_off_cliffs_bounds_hold_the_evolved_ring0_players(name):
+    vec = from_ring0(_ring0_players()[name])
+    lo, hi = off_cliffs(*genome_bounds())
+    assert (lo <= vec).all() and (vec <= hi).all()
