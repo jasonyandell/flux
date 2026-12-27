@@ -37,6 +37,42 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
 
+## Edge voting against Ring 1 (2026-12-27)
+
+`edge_vote` is a hand-written trial of [[v2-edge-voting-policy]]. Each owned
+cell considers live neighbors. Friendly relays must climb strictly uphill
+in the default sum field. The source gives one point for a neutral or
+enemy target, the destination contributes its field value, and each other
+friendly edge into that destination adds 1/8, even if closed. Highest
+positive sum wins, lowest slot breaks ties. Clear the lowest unwanted
+open slot first, then open the winner when possible. Otherwise hold.
+
+In `python/tests/test_v2_edge_vote.py`, 0 can attack 1 or 2. Only 2 also
+touches ally 3. Slot 1 wins with 1 + 7/16 + 1/8 versus slot 0's 1 + 1/2.
+Lowering 7/16 to 3/8 makes slot 0 win the tie.
+
+From the repo root with the Python environment active:
+
+```sh
+~/code/mk5-main/scripts/cpu-slot --threads 1 --timeout 600 -- env PYTHONPATH=python python -m scripts.match_edge_vote
+```
+
+`eval_solvers.run_pair` plays seeds 17500–17519 twice per radius, swapping
+even and odd seats among six players. Retry connectivity, 22% dead rounded
+to nearest cell, AI every five ticks, edge alpha 1. Multiple survivors
+at tick 3000 count as a timeout regardless of the runner's leading seat.
+
+| Radius | Edge wins / losses / timeouts | Sweeps edge–Ring 1 | Split | Unresolved |
+|---|---|---|---|---|
+| 7 | 0 / 38 / 2 | 0–18 | 0 | 2 |
+| 12 | 0 / 40 / 0 | 0–20 | 0 | 0 |
+| 20 | 0 / 40 / 0 | 0–20 | 0 | 0 |
+| Total | 0 / 118 / 2 | 0–58 | 0 | 2 |
+
+Both unresolved boards had one loss and one timeout (R7 seeds 17506 and
+17513). Keep `evolve_r1_ms`. This trial changes the field and picker too,
+so it cannot isolate the effect of the neighboring votes.
+
 ## Live leaderboard
 
 _Updated 2026-12-27 · baseline `lightning_sum_throttled` = 0.50 · 0 running, 13 pending. `ms_ring1_from_evolver0` and

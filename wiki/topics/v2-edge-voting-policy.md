@@ -2,9 +2,13 @@
 title: v2 edge-voting policy spec
 kind: topic
 first_seen: workspace
-last_updated: 2026-05-15
+last_updated: 2026-12-27
 status: proposed
 ---
+
+A deterministic hand-written voter now runs as `edge_vote`. Ring 1 won
+118 games with two timeouts in [[v2-champion-lab]]. The learned head
+below remains open.
 
 ## Status (2026-05-15)
 

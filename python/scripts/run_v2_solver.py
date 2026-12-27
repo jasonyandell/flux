@@ -41,6 +41,7 @@ from flux_v2 import (
     random_seat_and_dead,
     tick,
 )
+from flux_v2.edge_vote import edge_vote_actions
 from flux_v2.graph import (
     carve_seat_connectors,
     max_seat_pair_distance,
@@ -243,7 +244,9 @@ def _lightning_wave_keep_attack_long(state, seat, rng=None):
                                     wave_frac=0.6, gamma=0.94)
 
 
+
 SOLVERS = {
+    "edge_vote": edge_vote_actions,
     "bfs": solver_actions,
     "lightning": lightning_solver_actions,       # mode=max (original)
     "lightning_sum": _lightning_sum,             # value-iteration sum

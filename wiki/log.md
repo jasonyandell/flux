@@ -6,6 +6,11 @@ last_updated: 2026-12-27
 status: active
 ---
 
+## [2026-12-27 | roster 0175 | edge voting]
+
+[[v2-champion-lab]] records 120 games. Ring 1 swept 58 boards against
+the hand-written edge voter. Two boards had a timeout each.
+
 ## [2026-12-27 | roster 0087 | a learned player beats evolve_r0]
 
 **Touched pages:** [[v2-champion-lab]] [[v2-beat-the-solver-plan]] [[index]]
