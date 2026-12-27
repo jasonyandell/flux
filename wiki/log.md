@@ -2,9 +2,14 @@
 title: flux Wiki Log
 kind: log
 first_seen: bootstrap
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: active
 ---
+
+## [2026-12-27 | f8bbabb | Ring 0 trained against evolve_r0]
+
+[[v2-champion-lab]] records the matched holdout. The challenger swept 7 boards
+to 103 against evolve_r0 across three radii. The incumbent keeps its place.
 
 ## [2026-12-26 | 18d47ff | a stale field, a seat bias that was luck, a crown on the wrong head]
 
