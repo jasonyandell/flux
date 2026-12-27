@@ -112,6 +112,18 @@ def champion_vector() -> np.ndarray:
     return v
 
 
+def from_ring0(genome: dict) -> np.ndarray:
+    """The Ring 1 genome that plays exactly as a Ring 0 player does."""
+    v = champion_vector()
+    v[_IDX["gamma"]] = genome["gamma"]
+    v[_IDX["w_weak"]] = genome["weak_bonus"]
+    v[_IDX["w_expand"]] = genome["expand_bonus"]
+    v[_IDX["w_defense"]] = genome["defense_bonus"]
+    v[_IDX["fanout_eps"]] = genome["fanout_eps"]
+    v[_IDX["thr_base"]] = float(round(genome["throttle"]))
+    return v
+
+
 def genome_bounds() -> tuple[np.ndarray, np.ndarray]:
     """(lo, hi) per-param clip bounds for evolution."""
     lo = np.zeros(GENOME_DIM, dtype=np.float64)

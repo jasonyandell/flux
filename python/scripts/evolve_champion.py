@@ -56,6 +56,7 @@ from flux_v2.ring1 import (
     GENOME_NAMES as R1_NAMES,
     champion2_vector,
     champion_vector,
+    from_ring0,
     genome2_bounds,
     genome_bounds,
     make_field2_solver,
@@ -496,6 +497,10 @@ def main() -> None:
     ap.add_argument("--edge-alpha", type=float, default=1.0)
     ap.add_argument("--connect-mode", choices=("retry", "carve"), default="retry")
     ap.add_argument("--opponent", type=str, default="lightning_sum_throttled")
+    ap.add_argument("--init", type=str, default="",
+                    help="ring 1 only: start at this Ring 0 player of "
+                         "flux_v2/evolved.json, e.g. evolve_r0, not at "
+                         "lightning_sum_throttled")
     ap.add_argument("--dom-coef", type=float, default=0.2,
                     help="weight of the cell-share margin term in fitness")
     ap.add_argument("--anchor-coef", type=float, default=0.0,
@@ -530,6 +535,12 @@ def main() -> None:
     radii = [int(r) for r in args.radii.split(",") if r.strip()] or [args.radius]
     dead_frac = args.dead_frac if args.dead_frac > 0 else None
     names, x0, lo, hi, _ = ring_spec(args.ring)
+    if args.init:
+        player = json.loads((REPO_ROOT / "python" / "flux_v2" / "evolved.json")
+                            .read_text())[args.init]
+        if args.ring != 1 or player["ring"] != 0 or args.anchor_coef:
+            ap.error("--init takes a Ring 0 player into ring 1, without an anchor")
+        x0 = from_ring0(player["genome"])
     cfg = {
         "radius": radii[0], "num_players": args.num_players,
         "num_dead_cells": args.num_dead_cells,
@@ -537,7 +548,7 @@ def main() -> None:
         "edge_alpha": args.edge_alpha, "connect_mode": args.connect_mode,
         "opponent": args.opponent, "dom_coef": args.dom_coef,
         "anchor_coef": args.anchor_coef,
-        "radii": radii, "dead_frac": dead_frac,
+        "radii": radii, "dead_frac": dead_frac, "init": args.init,
     }
     world = {k: cfg[k] for k in WORLD_KEYS}
 

@@ -9,6 +9,7 @@ Also sanity-checks that the genome's extra degrees of freedom are live
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -17,14 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pytest
 
-from flux_v2 import apply_actions, tick
+from flux_v2 import ACTION_NOOP, apply_actions, tick
 from flux_v2.ring1 import (
     GENOME_NAMES,
     champion_vector,
     field_policy_actions,
+    from_ring0,
 )
 from flux_v2.solver_lightning import lightning_solver_actions
-from scripts.run_v2_solver import _build_initial_state
+from scripts.run_v2_solver import SOLVERS, _build_initial_state
 
 _IDX = {n: i for i, n in enumerate(GENOME_NAMES)}
 
@@ -89,3 +91,28 @@ def test_ring1_perturbed_genome_diverges():
         on_diff=lambda t, s, bad: diverged.append((t, s)),
     )
     assert diverged, "perturbed genome never diverged — knobs are dead"
+
+
+def _ring0_players():
+    players = json.loads((Path(__file__).resolve().parents[1]
+                          / "flux_v2" / "evolved.json").read_text())
+    return {n: p["genome"] for n, p in players.items() if p["ring"] == 0}
+
+
+@pytest.mark.parametrize("name", sorted(_ring0_players()))
+def test_ring1_contains_the_evolved_ring0_players(name):
+    """`--init evolve_r0` must start at evolve_r0 itself."""
+    vec = from_ring0(_ring0_players()[name])
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(5))
+    for t in range(80):
+        combined = np.full(state.N, ACTION_NOOP, dtype=np.int32)
+        for seat in range(6):
+            a = SOLVERS[name](state, seat, rng=np.random.default_rng([t, seat]))
+            b = field_policy_actions(
+                state, seat, np.random.default_rng([t, seat]), vector=vec)
+            assert np.array_equal(a, b), f"tick {t} seat {seat}"
+            mask = state.owner == seat
+            combined[mask] = a[mask]
+        state = apply_actions(state, combined)
+        for _ in range(5):
+            state = tick(state)
