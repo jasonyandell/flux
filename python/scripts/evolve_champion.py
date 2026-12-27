@@ -369,27 +369,35 @@ def _wilson(wins: int, n: int, z: float = 1.96):
     return p, center - radius, center + radius
 
 
+def _holdout_board(job) -> list:
+    """One holdout board, played from both seats: [(score, decisive)] * 2."""
+    best_vec, ring, scfg, bs = job
+    from scripts.run_v2_solver import _solver_instance
+    cand_fn = ring_spec(ring)[4](best_vec)
+    state0 = _get_board(bs, scfg)
+    P = scfg["num_players"]
+    halves = []
+    for half, seats in ((0, set(range(0, P, 2))), (1, set(range(1, P, 2)))):
+        score, _, decisive, _, _, _ = _play(
+            state0, cand_fn, _solver_instance(scfg["opponent"]), seats, scfg,
+            game_seed=[bs, half],
+        )
+        halves.append((score, decisive))
+    return halves
+
+
 def _eval_one_radius(best_vec, ring, cfg, radius, num_dead, max_ticks,
-                     pairs, seed):
-    """Holdout matched pairs at ONE radius on fresh boards vs cfg['opponent']."""
+                     pairs, seed, map_fn=map):
+    """Holdout matched pairs at ONE radius on fresh boards vs cfg['opponent'].
+    `map_fn` may be a pool's `imap`: a board's result depends on its seed only."""
     rng = np.random.default_rng(seed + 777_777 + radius * 101)
     seeds = rng.integers(0, 2**31 - 1, size=pairs, dtype=np.int64)
-    _, _, _, _, make_solver = ring_spec(ring)
-    cand_fn = make_solver(best_vec)
-    from scripts.run_v2_solver import _solver_instance
-    P = cfg["num_players"]
     scfg = {**cfg, "radius": radius, "num_dead_cells": num_dead,
             "max_ticks": max_ticks}
     wins = losses = timeouts = coh_c = coh_o = split = unresolved = 0
-    for bs in seeds:
-        state0 = _get_board(int(bs), scfg)
-        halves = []
-        for half, seats in ((0, set(range(0, P, 2))), (1, set(range(1, P, 2)))):
-            opp_fn = _solver_instance(cfg["opponent"])
-            score, _, decisive, _, _, _ = _play(
-                state0, cand_fn, opp_fn, seats, scfg, game_seed=[int(bs), half],
-            )
-            halves.append((score, decisive))
+    for halves in map_fn(_holdout_board,
+                         [(best_vec, ring, scfg, int(bs)) for bs in seeds]):
+        for score, decisive in halves:
             if not decisive:
                 timeouts += 1
             elif score >= 1.0:
@@ -426,15 +434,25 @@ WORLD_KEYS = ("num_players", "num_dead_cells", "dead_frac", "ai_period_ticks",
 
 
 def _eval_suite(best_vec, ring, cfg, radii, dead_frac, fixed_dead, base_ticks,
-                pairs, seed):
+                pairs, seed, workers=1):
     """Per-radius holdout suite → dict for the leaderboard. The aggregate score
     rewards winning at every scale and penalizes losing at any (min across
     radii matters most for a transfer-robust champion)."""
-    per = []
-    for r in radii:
-        nd = int(round(dead_frac * _hex_cells(r))) if dead_frac else int(fixed_dead)
-        mt = max(int(base_ticks), 400 * r // 7)
-        per.append(_eval_one_radius(best_vec, ring, cfg, r, nd, mt, pairs, seed))
+    def score_all(**kw):
+        per = []
+        for r in radii:
+            nd = int(round(dead_frac * _hex_cells(r))) if dead_frac else int(fixed_dead)
+            mt = max(int(base_ticks), 400 * r // 7)
+            per.append(_eval_one_radius(best_vec, ring, cfg, r, nd, mt, pairs,
+                                        seed, **kw))
+        return per
+
+    if workers > 1:
+        import multiprocessing as mp
+        with mp.get_context("spawn").Pool(workers) as pool:
+            per = score_all(map_fn=pool.imap)
+    else:
+        per = score_all()
     rates = [e["win_rate"] for e in per]
     agg = float(np.mean(rates)) if rates else 0.0
     worst = float(np.min(rates)) if rates else 0.0
@@ -448,7 +466,7 @@ def _eval_suite(best_vec, ring, cfg, radii, dead_frac, fixed_dead, base_ticks,
 
 def _confirm(best_vec, ring, cfg, pairs: int, seed: int, radii=None,
              dead_frac=None, fixed_dead=None, base_ticks=None,
-             emit_json=False):
+             emit_json=False, workers=1):
     """Holdout suite across radii. Prints human-readable summary; optionally
     prints a JSON line (prefixed EVALJSON:) for machine ingestion."""
     radii = radii or [cfg.get("radius", 7)]
@@ -456,7 +474,7 @@ def _confirm(best_vec, ring, cfg, pairs: int, seed: int, radii=None,
     base_ticks = base_ticks or cfg.get("max_ticks", 3000)
     t0 = time.time()
     suite = _eval_suite(best_vec, ring, cfg, radii, dead_frac, fixed_dead,
-                        base_ticks, pairs, seed)
+                        base_ticks, pairs, seed, workers=workers)
     print(f"\n== holdout suite: ring{ring} best vs {cfg['opponent']} "
           f"({pairs} pairs/radius) ==")
     for e in suite["per_radius"]:
@@ -511,7 +529,8 @@ def main() -> None:
                          "param's range (0 = auto: 0.10 ring0, 0.04 ring1)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--workers", type=int, default=0,
-                    help="0 = auto (cpu-2, max 8); 1 = in-process")
+                    help="training: 0 = auto (cpu-2, max 8), 1 = in-process. "
+                         "Holdout: in-process unless above 1")
     ap.add_argument("--out", type=str, default="")
     ap.add_argument("--resume", type=str, default="")
     ap.add_argument("--replay-every", type=int, default=10,
@@ -605,7 +624,7 @@ def main() -> None:
                  dead_frac=cfg.get("dead_frac"),
                  fixed_dead=cfg.get("num_dead_cells", 15),
                  base_ticks=cfg.get("max_ticks", 3000),
-                 emit_json=args.eval_suite)
+                 emit_json=args.eval_suite, workers=args.workers)
         return
 
     sigma_frac = args.sigma if args.sigma > 0 else (0.10 if args.ring == 0 else 0.04)
