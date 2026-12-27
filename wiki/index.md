@@ -92,6 +92,14 @@ v2 research (freshest first):
   ML-scientist synthesis of where learning can most plausibly improve v2:
   solver distillation, residual policies, edge-aware auxiliary learning, and
   matched-pair preference data.
+- [[topics/v2-aggregator-gamma-mechanism|v2-aggregator-gamma-mechanism]] —
+  closed-form answer to "why γ=0.94 helps `sum` and hurts `max`": `sum`
+  is value iteration in `(+, ×)` (smooth, SNR ∝ √reach), `max` is value
+  iteration in tropical `(max, ×)` (single-winner argmax that goes brittle
+  as γ flattens the discount). Lifts to a design principle —
+  *aggregator semantics constrain useful γ regimes* — with four
+  matched-pair falsifiers still open (softmax-temperature sweep, `min`
+  aggregator, `sum_pw` γ-sensitivity, stalemate-rate monotonicity).
 - [[topics/v2-overnight-research|v2-overnight-research]] — autonomous
   overnight matched-pair tournaments (2026-05-15), replayed on fixed code
   with 308 to 924 boards a pair (2026-12-26). **Current ranking:
@@ -111,6 +119,31 @@ v2 research (freshest first):
   edge-centric local-flow representation. Partially landed
   (`python/flux_v2/edge_features.py`, `edge_flow.py`, `--model edge` in
   `train_v2.py`); a full PPO win against `sum` has not yet shipped.
+- [[topics/v2-wave-gate-temporal-null|v2-wave-gate-temporal-null]] —
+  why the 60%-MAX wave gate (`sum_wave`, `wave_long`) is null vs
+  `sum`: the gate is a *temporal* per-cell delay, and `sum`
+  aggregation integrates over time so phase shifts wash out
+  downstream. The `sum_long` (γ↑) and `throttled-sum` wins are
+  *spatial*. Lifts to a family-claim — integrative aggregators are
+  invariant to per-source temporal phase but not to changes in which
+  sources contribute — and predicts the R=25 replication will stay
+  null. Cross-references [[v2-aggregator-gamma-mechanism]] and
+  [[v2-temporal-strategy]].
+- [[topics/v2-ppo-vs-solver-gap|v2-ppo-vs-solver-gap]] — diagnosis of
+  why learned policies haven't beaten `lightning_sum`: action-surface
+  mismatch, 3-hop GCN vs 16-hop solver horizon, shallow reward-shape
+  operating point, decision-horizon vs terminal-reward, and the
+  symmetric self-play aggression attractor. Ranks Q1's three open
+  sub-bullets and names the highest-leverage move (edge-voting head +
+  sum aggregation + `lightning_sum_long` distillation + curriculum,
+  HIDDEN held at 32).
+- [[topics/regen-flow-vs-transfer-flow|regen-flow-vs-transfer-flow]] —
+  side-by-side mechanics of the two v1 rulesets (sender-bleed +
+  asymmetric attack bonus vs sender forfeits regen + symmetric damage
+  + passthrough relays). Loop / defence / big-cell economics, four
+  named predictions about emergence, and the three cheap experiments
+  needed to actually decide which ruleset is a better PPO training
+  surface.
 
 ### Decisions
 

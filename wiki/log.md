@@ -474,6 +474,42 @@ coherent pairs (p≈0.0078, 20-4 raw games). The smaller R=12 P=6 smoke
 also did not favor sticky variants. The next version should be a soft
 target bias or switching cost, not an all-or-nothing mask.
 
+## [2026-05-16 | workspace | open-questions research loop standing down]
+
+All 4 open questions in [[questions/open]] now have substantive answers in published topic pages — [[topics/v2-aggregator-gamma-mechanism]] (Q3), [[topics/regen-flow-vs-transfer-flow]] (Q4), [[topics/v2-ppo-vs-solver-gap]] (Q1), and [[topics/v2-wave-gate-temporal-null]] (Q2). The recurring 5-min cron driving the loop is being deleted. Each iteration committed to its own worktree branch (`worktree-wiki-research-q3-gamma`, `worktree-wiki-research-iter-q4`, `worktree-wiki-research-iter-q1`, `worktree-wiki-research-iter-q2`) so the user can review and merge independently; this stand-down entry lives on `worktree-wiki-research-standdown`.
+
+## [2026-05-16 | workspace | research Q2: wave gate is temporal-null under sum aggregation]
+
+**Touched pages:** [[topics/v2-wave-gate-temporal-null]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-wave-gate-temporal-null]] — kernel-level mechanism for why exp 25's 0/0 coherent finding (`sum_wave` vs `sum`) is predicted rather than coincidental. The wave gate is a *temporal* per-cell modulation (zero `desired` when `strength < 0.6 · MAX`); `sum_long` (γ↑) and `lightning_sum_throttled` are *spatial* (kernel width, output cap). Sum aggregation is integrative over both space and time, so per-source temporal phase shifts wash out downstream while per-source spatial changes (different neighbours contribute, different outflows fire) survive. Lifts to a family-claim: integrative aggregators are invariant to per-source temporal phase but not to correlated timing changes. Predicts (a) R=25 replication of the null, (b) `max_wave` *is* measurable (max picks one term, no temporal invariance), (c) random per-cell timing jitter on sum is null, (d) synchronized global timing on sum is negative (consistent with `lightning_pulse` losing 0-19 vs sum).
+**Updated:** [[questions/open]] folds the mechanism into Q2's body and points at the four falsifier predictions. [[index]] links the new page.
+**Retired:** none.
+**Questions opened:** four matched-pair predictions enumerated in the new page; none have been run yet.
+
+## [2026-05-16 | workspace | research Q1: PPO-vs-solver gap diagnosis + open-sub-bullet ranking]
+
+**Touched pages:** [[topics/v2-ppo-vs-solver-gap]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-ppo-vs-solver-gap]] — diagnosis of why no learned policy has beaten `lightning_sum` on v2. Five mechanisms (action-surface mismatch, receptive-field mismatch with the solver's 16-hop horizon, shallow reward-shape operating point with named coefficient cliffs, decision-horizon vs terminal-reward at γ=0.99, symmetric self-play aggression attractor) drawn from the empirical record in [[topics/v2-training-runs]]. Ranks Q1's three open sub-bullets: (1) edge-voting policy + sum aggregation + `lightning_sum_long` distillation + curriculum is the highest-leverage path because it addresses mechanisms 1, 2, 4 simultaneously; (2) curriculum alone addresses mechanism 5 but leaves the surface bottleneck; (3) HIDDEN=64 is low/negative leverage — empirically collapsed twice into SET-everything. Recommends keeping the `v2-killer-tuned` reward stack unchanged.
+**Updated:** [[questions/open]] folds the ranking into Q1's body and names the fair empirical bar (matched-pair vs `lightning_sum` γ=0.85, not the temporal-layer top solver). [[index]] links the new page.
+**Retired:** none.
+**Questions opened:** three sub-questions enumerated in the new page (aggregation choice inside the edge-voting head; `lightning_sum_throttled` as distillation target; league-play vs curriculum as the fix for the symmetric-aggression attractor).
+
+## [2026-05-16 | workspace | research Q4: structural analysis of regen-flow vs transfer-flow]
+
+**Touched pages:** [[topics/regen-flow-vs-transfer-flow]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/regen-flow-vs-transfer-flow]] — wiki-research-only structural comparison of the two v1 rulesets. Side-by-side rule statements (`python/flux/step.py` vs `python/flux/step_regen.py`), loop / defence / big-cell economics, and four named predictions: (1) regen-flow PPO learns chain behaviour faster under matched compute (passthrough relays simplify credit assignment); (2) transfer-flow tournaments stalemate less and finish faster (attack bonus burns indecision); (3) regen-flow loops persist for hundreds of ticks vs tens of ticks for transfer-flow; (4) `lightning_sum` is a relatively better fit for regen-flow while `bfs` / `lightning_max` favour transfer-flow. The page enumerates the three cheap experiments (matched PPO learning-curve A/B, algorithmic-solver tournament across rulesets, solver-vocabulary diff) needed to decide the question. Implementation surface for all three already exists (`--ruleset` flag in `train_ppo.py`, both step paths, ruleset-tagged replays); the blocker is tournament runs, not code.
+**Updated:** [[questions/open]] now points at the analysis and lists the predictions as the decidable parts of the question (empirical answer still open). [[index]] links the new page from the v2 research route map.
+**Retired:** none.
+**Questions opened:** four matched-pair predictions enumerated in the new page; none have been run yet.
+
+## [2026-05-16 | workspace | research Q3: kernel-math answer for γ=0.94 helping sum and hurting max]
+
+**Touched pages:** [[topics/v2-aggregator-gamma-mechanism]] [[questions/open]] [[index]] [[log]]
+**Added:** [[topics/v2-aggregator-gamma-mechanism]] — closed-form Bellman fixed points for the `sum` and `max` kernels in `python/flux_v2/solver_vec.py`. `sum` is value iteration in the `(+, ×)` semiring (discounted random-walk Green's function `(I - γP)^{-1} r`, smooth, SNR ∝ √reach); `max` is value iteration in the tropical `(max, ×)` semiring (`pot* = max_d γ^{dist(c,d)} intrinsic[d]`, single-winner argmax that becomes brittle as γ flattens the near/far gap). Math is mechanism: γ↑ recruits more contributors for `sum` (signal averages, noise cancels) but only flattens the single existing term for `max` (no averaging, basin boundaries shift, direction thrashes). Lifts to a transferable design principle — *aggregator semantics constrain which γ regimes are useful* — with four concrete matched-pair falsifiers (softmax-temperature sweep, `min` aggregator, `sum_pw` γ-sensitivity, stalemate-rate monotonicity).
+**Updated:** [[questions/open]] folds the question's "mechanism resolved" half into the answer, keeps the transferability predictions explicitly open. [[index]] links the new page from the v2 research route map.
+**Retired:** none.
+**Questions opened:** four falsifier matched-pair tournaments enumerated in the new page; none have been run yet.
+
 ## [2026-05-16 | workspace | v2 ML gameplay opportunities synthesis]
 
 **Touched pages:** [[topics/v2-ml-gameplay-opportunities]] [[index]] [[log]]
