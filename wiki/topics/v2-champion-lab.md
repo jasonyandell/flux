@@ -6,7 +6,36 @@ last_updated: 2026-12-28
 status: active
 ---
 
-## Flow-preserving switches (2026-12-28)
+## Fresh zero-pressure test (2026-12-28)
+
+At 5ed2ab5, freeze `evolve_r1_rank` and a copy with only `rank_press`
+set to zero. Use the same six-seat world and 3,000-tick limit as below.
+Zero plays even seats then odd seats. For each radius R use 200 consecutive
+seeds starting at 3540000 + 1000R. The runner checks all 600 are distinct
+and disjoint from the 32 screening seeds, 12 replay seeds and 600 clear-first
+seeds (NumPy default_rng seeded with 20260613 + 777777 + 101R).
+
+| Radius | Wins | Losses | Timeouts | WW | LL | WL or LW | Any timeout |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 7 | 181 | 185 | 34 | 1 | 4 | 171 | 24 |
+| 12 | 191 | 195 | 14 | 2 | 3 | 184 | 11 |
+| 20 | 196 | 190 | 14 | 2 | 1 | 186 | 11 |
+| All | 568 | 570 | 62 | 5 | 8 | 541 | 46 |
+
+**Keep the parent.** The exploratory 8–3 lead reversed on fresh boards.
+Across 1,200 games, 16 boards timed out twice, 17 paired a win with a
+timeout and 13 paired a loss with a timeout. The exact two-sided sign
+test conditions on the 13 sweeps, excluding splits and incomplete pairs.
+Under equal sweep odds, 2 × Pr[Binomial(13, ½) ≤ 5] = 0.5810546875.
+There is little evidence for changing the weight.
+
+From `python/` with the project venv active:
+
+```bash
+~/code/mk5-main/scripts/cpu-slot --threads 8 --timeout 3600 -- env PYTHONPATH=. python -m scripts.confirm_zero
+```
+
+## Exploratory results · Flow-preserving switches (2026-12-28)
 
 On R7 seeds 32000–32031, alternating seat groups on each board, zero and
 +0.25 each scored 31/32/1 W/L/T against `evolve_r1_rank`. +0.50 scored

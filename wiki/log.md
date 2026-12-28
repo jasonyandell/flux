@@ -6,6 +6,10 @@ last_updated: 2026-12-28
 status: active
 ---
 
+## [2026-12-28 | roster 0354 | Fresh Ring 1 boards]
+
+**Updated:** [[topics/v2-champion-lab]] keeps the parent after zero swept 5 boards to 8 across 600 new pairs. Added `python/scripts/confirm_zero.py` to reproduce the comparison.
+
 ## [2026-12-28 | roster 0344 | Ring 1 switches]
 
 [[v2-champion-lab]]: conditional clearing lost 2–11 on sweeps. Removing
