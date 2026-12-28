@@ -283,15 +283,18 @@ def opp_potential(
 # ---------------------------------------------------------------------------
 
 
-def _solo_pressure(state: State, seat: int) -> np.ndarray:
-    """Snap physics, one open slot. Only friendly input can overflow this tick."""
+def _solo_pressure(state: State, seat: int, outflow=None) -> np.ndarray:
+    """Assume one slot unless given post-action outflows. Only friendly input can overflow this tick."""
     sources = np.flatnonzero(state.owner == seat)
     neighbors = state.neighbors[sources]
     incoming = state.edge_pressure[neighbors, OPPOSITE_SLOT]
     friendly = (neighbors >= 0) & (state.owner[neighbors] == seat)
     supply = REGEN_BASE_PER_TICK + np.where(friendly, incoming, 0).sum(axis=1, dtype=float)
     pressure = np.zeros(state.N, dtype=np.float32)
-    pressure[sources] = np.clip(supply - (MAX_STRENGTH - state.strength[sources]), 0, MAX_EDGE)
+    overflow = supply - (MAX_STRENGTH - state.strength[sources])
+    if outflow is not None:
+        overflow /= np.maximum(1, outflow[sources].sum(axis=1))
+    pressure[sources] = np.clip(overflow, 0, MAX_EDGE)
     return pressure
 
 
@@ -320,6 +323,7 @@ def field_policy_actions(
     atk_opp: float = 0.0,
     rank_opp: float = 0.0,
     rank_approach: float = 0.0,
+    clear_first: bool = False,
     rank_capture: float = 0.0,
     rank_coordinated: float = 0.0,
 ) -> np.ndarray:
@@ -481,7 +485,7 @@ def field_policy_actions(
         desired = desired & (rank < count[:, None])
 
     cur = state.outflow.astype(np.bool_)
-    return _actions_from_desired(is_mine, desired, cur, rng)
+    return _actions_from_desired(is_mine, desired, cur, rng, clear_first)
 
 
 def make_field_solver(vector: np.ndarray):

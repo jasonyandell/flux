@@ -4,6 +4,8 @@ from collections import Counter
 from functools import partial
 from multiprocessing import get_context
 
+import numpy as np
+
 from flux_v2.ring1 import field_policy_actions
 from scripts.ablate_r1 import EVOLVED
 from scripts.evolve_champion import _get_board, _play
@@ -30,6 +32,7 @@ def match(job):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--confirm", type=float)
+    parser.add_argument("--clear-first", action="store_true")
     parser.add_argument("--coordinated", action="store_true")
     args = parser.parse_args()
     weight = args.confirm
@@ -37,9 +40,17 @@ def main():
     base = 293 if args.coordinated else 276
     trials = [(w, 7, base * 100, 32) for w in (.05, .25, 1.)] if weight is None else [
         (weight, r, base * 1000 + 1000 * r, 200) for r in (7, 12, 20)]
+    if args.clear_first:
+        bonus = "clear_first"
+        trials = [(True, r, 20260613, 200) for r in (7, 12, 20)]
     with get_context("spawn").Pool(8) as pool:
         for w, radius, start, count in trials:
-            pairs = Counter(pool.imap_unordered(match, [(w, radius, s, bonus) for s in range(start, start + count)]))
+            seeds = range(start, start + count)
+            if args.clear_first:
+                rng = np.random.default_rng(start + 777_777 + radius * 101)
+                seeds = rng.integers(0, 2**31 - 1, size=count)
+            jobs = [(w, radius, int(s), bonus) for s in seeds]
+            pairs = Counter(pool.imap_unordered(match, jobs))
             games = Counter()
             for pair, n in pairs.items():
                 for side in pair:

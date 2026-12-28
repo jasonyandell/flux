@@ -37,6 +37,49 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
 
+## 2026-12-28 · Should Ring 1 clear the old edge first?
+
+Keep open-first. With one stale slot and one replacement, opening first
+sends half the overflow down each for five ticks. Clearing first sends
+nothing until the next decision. A changing ranking can delay reopening
+further. This experiment changes priority globally, including relay moves.
+
+| Radius | Clear-first W/L/timeout | Sweeps clear–open | Split | Unresolved |
+|---|---|---|---|---|
+| 7 | 11/336/53 | 0–138 | 11 | 51 |
+| 12 | 0/387/13 | 0–187 | 0 | 13 |
+| 20 | 0/392/8 | 0–192 | 0 | 8 |
+| All | 11/1115/74 | 0–517 | 11 | 72 |
+
+The lab's EVAL_WORLD holdout uses seed 20260613, 200 boards per radius,
+swapped parity, six seats, 22% dead rounded, retry connectivity, snap, AI every five
+ticks and a 3000-tick limit. Either timeout makes a pair unresolved.
+
+On the twelve boards below, divide overflow before the edge cap by actual
+post-action outdegree. Hold other allied pressures fixed. This changes
+forecasts only. On the same 35,389 openings it removes 421 solo false
+positives at the cost of 90 true positives. Multiple slots are the first
+matching discrepancy in the audit, so remaining errors in that bucket
+can have other causes. Clear-first self-play uses the same seeds with
+different trajectories. Its two forecasts agree with their split variants.
+
+| Order / forecast | TP/FP/FN | Precision / recall | FP by multiple slots / target changed / source lost / defender / third party / ally / other |
+|---|---|---|---|
+| Open solo | 316/715/625 | 30.65% / 33.58% | 632/81/0/2/0/0/0 |
+| Open solo split | 226/294/715 | 43.46% / 24.02% | 235/57/0/2/0/0/0 |
+| Open coordinated | 477/1223/464 | 28.06% / 50.69% | 952/256/3/12/0/0/0 |
+| Open coordinated split | 383/799/558 | 32.40% / 40.70% | 528/256/3/12/0/0/0 |
+| Clear solo | 336/305/740 | 52.42% / 31.23% | 0/82/0/65/24/27/107 |
+| Clear coordinated | 499/591/577 | 45.78% / 46.38% | 0/316/0/102/25/41/107 |
+
+From ~/code/flux/python, using the checked-in ranking genome:
+
+```sh
+~/code/mk5-main/scripts/cpu-slot --threads 1 -- env PYTHONPATH=. .venv/bin/python -m scripts.diagnose_capture --boards 4
+~/code/mk5-main/scripts/cpu-slot --threads 1 -- env PYTHONPATH=. .venv/bin/python -m scripts.diagnose_capture --boards 4 --clear-first
+~/code/mk5-main/scripts/cpu-slot --threads 8 -- env PYTHONPATH=. .venv/bin/python -m scripts.match_capture --clear-first
+```
+
 ## 2026-12-28 · Which newly opened attacks land?
 
 Both forecasts miss many captures and both bonuses rarely change a move.

@@ -85,3 +85,31 @@ def test_ally_can_tip_a_gated_attack_that_solo_cannot_win():
     state.edge_pressure[ally, 0] = 11
     assert field_policy_actions(state, 0, vector=VECTOR, rank_capture=10)[source] != 1
     assert field_policy_actions(state, 0, vector=VECTOR, rank_coordinated=10)[source] == 1
+
+
+def test_switch_order_and_split_until_next_decision():
+    from flux_v2 import apply_actions, tick
+    from flux_v2.solver_vec import _actions_from_desired
+
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(276))
+    c = np.flatnonzero((state.neighbors >= 0).all(axis=1))[0]
+    state.owner[:] = 1
+    state.owner[c] = 0
+    state.strength[:] = MAX_STRENGTH
+    state.outflow[c, 0] = True
+    desired = np.zeros_like(state.outflow)
+    desired[c, 1] = True
+
+    def move(board, clear_first):
+        actions = _actions_from_desired(board.owner == 0, desired, board.outflow, None, clear_first)
+        return apply_actions(board, actions)
+
+    for clear_first, expected in [(False, [2.5, 2.5]), (True, [0, 0])]:
+        board = move(state, clear_first)
+        if not clear_first:
+            assert _solo_pressure(state, 0, board.outflow)[c] == 2.5
+        for _ in range(5):
+            board = tick(board, edge_alpha=1.)
+            np.testing.assert_array_equal(board.edge_pressure[c, :2], expected)
+        board = tick(move(board, clear_first), edge_alpha=1.)
+        np.testing.assert_array_equal(board.edge_pressure[c, :2], [0, 5])

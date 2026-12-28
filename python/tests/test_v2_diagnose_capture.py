@@ -41,6 +41,8 @@ def test_only_new_enemy_edges_and_arrival_transitions_count():
 def test_matched_replay():
     counts = run(7, 313000, 50)
     assert counts == run(7, 313000, 50)
-    solo, joint = counts.values()
+    solo, joint = counts["rank_capture"], counts["rank_coordinated"]
+    for forecast in counts.values():
+        assert forecast["TP"] + forecast["FN"] == solo["TP"] + solo["FN"]
     assert solo["decisions"] == joint["decisions"] > 0
     assert solo["TP"] + solo["FN"] == joint["TP"] + joint["FN"]
