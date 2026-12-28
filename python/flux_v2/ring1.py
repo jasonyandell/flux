@@ -291,6 +291,7 @@ def field_policy_actions(
     w_opp_def: float = 0.0,
     atk_opp: float = 0.0,
     rank_opp: float = 0.0,
+    rank_approach: float = 0.0,
 ) -> np.ndarray:
     """Ring 1 policy: (N,) int32 actions for `seat` from genome `vector`.
 
@@ -425,6 +426,10 @@ def field_policy_actions(
         # bloc covets. Guarded so Ring 1's score is byte-identical.
         if opp_d is not None and rank_opp != 0.0:
             score = score + rank_opp * opp_d
+        if rank_approach:
+            # Every desired edge starts at a friendly cell. Exclude it.
+            approaches = friendly.sum(axis=1)
+            score += rank_approach * (approaches[nb_safe] - 1)
         score = np.where(desired, score, -np.inf)
         order = np.argsort(-score, axis=1, kind="stable")
         rank = np.empty_like(order)

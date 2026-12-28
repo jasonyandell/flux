@@ -73,6 +73,30 @@ Both unresolved boards had one loss and one timeout (R7 seeds 17506 and
 17513). Keep `evolve_r1_ms`. This trial changes the field and picker too,
 so it cannot isolate the effect of the neighboring votes.
 
+### Friendly approaches alone
+
+Both players use `evolve_r1_ms`. When desired slots exceed the throttle,
+the challenger adds 0.125 per other neighbor owned by the acting seat
+to each destination's rank score, including closed approaches. The weight
+comes directly from the edge voter. Zero bypasses the addition. The field,
+gates, throttle count and picker use the same genome on both sides.
+
+Repeat the six-seat protocol above with seeds 17500–17519 at each radius:
+
+```sh
+~/code/mk5-main/scripts/cpu-slot --threads 1 --timeout 600 -- env PYTHONPATH=python python -m scripts.match_edge_vote --approach 0.125
+```
+
+| Radius | Bonus wins / losses / timeouts | Sweeps bonus–baseline | Split | Unresolved |
+|---|---|---|---|---|
+| 7 | 17 / 20 / 3 | 1–2 | 14 | 3 |
+| 12 | 19 / 18 / 3 | 1–0 | 17 | 2 |
+| 20 | 19 / 19 / 2 | 0–0 | 18 | 2 |
+| Total | 55 / 57 / 8 | 2–2 | 49 | 7 |
+
+Of 60 pairs, six had one timeout and one had two. With only four decisive
+sweeps, the trial gives no evidence to change the default.
+
 ## Live leaderboard
 
 _Updated 2026-12-27 · baseline `lightning_sum_throttled` = 0.50 · 0 running, 13 pending. `ms_ring1_from_evolver0` and

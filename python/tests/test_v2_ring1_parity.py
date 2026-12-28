@@ -125,3 +125,14 @@ def test_off_cliffs_bounds_hold_the_evolved_ring0_players(name):
     vec = from_ring0(_ring0_players()[name])
     lo, hi = off_cliffs(*genome_bounds())
     assert (lo <= vec).all() and (vec <= hi).all()
+
+
+def test_zero_approach_matches_evolved_actions():
+    players = json.loads((Path(__file__).resolve().parents[1] / "flux_v2/evolved.json").read_text())
+    vector = np.array(list(players["evolve_r1_ms"]["genome"].values()))
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(17500))
+    for seat in range(6):
+        baseline = SOLVERS["evolve_r1_ms"](state, seat, np.random.default_rng(seat))
+        trial = field_policy_actions(state, seat, np.random.default_rng(seat), vector,
+                                     rank_approach=0.0)
+        np.testing.assert_array_equal(trial, baseline)

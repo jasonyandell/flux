@@ -27,3 +27,24 @@ def test_adjacent_vote_and_tie_break():
     assert vote()[0] == ACTION_CLEAR_BASE + 1
     opened[0, 1] = False
     assert vote()[0] == ACTION_SET_BASE
+
+
+def test_ring1_other_approach_breaks_tie():
+    from flux_v2.ring1 import GENOME_NAMES, champion_vector, field_policy_actions
+    from scripts.run_v2_solver import _build_initial_state
+
+    state, _ = _build_initial_state(3, 2, 0, np.random.default_rng(17))
+    state.owner[:] = DEAD
+    state.owner[:4] = [0, 1, 1, 0]
+    state.neighbors[:] = -1
+    state.neighbors[0, :2] = [1, 2]
+    state.neighbors[1, 3] = 0
+    state.neighbors[2, [4, 0]] = [0, 3]
+    state.neighbors[3, 3] = 2
+    state.outflow[:] = 0
+    vector = champion_vector()
+    for i, name in enumerate(GENOME_NAMES):
+        if name.startswith("rank_"):
+            vector[i] = 0
+    assert field_policy_actions(state, 0, vector=vector)[0] == ACTION_SET_BASE
+    assert field_policy_actions(state, 0, vector=vector, rank_approach=.125)[0] == ACTION_SET_BASE + 1
