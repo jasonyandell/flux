@@ -699,6 +699,7 @@ def _picker_core(
     action_clear_base: int,
     action_noop: int,
     clear_first: bool = False,
+    clear_if_multi: bool = False,
 ) -> np.ndarray:
     """Explicit-loop picker. For each owned cell c, walk slots starting at
     `offsets[c]` (mod K) and emit the first SET-missing slot (preferred) or
@@ -711,7 +712,7 @@ def _picker_core(
         if not is_mine[c]:
             continue
         offset = offsets[c]
-        if clear_first:
+        if clear_first or (clear_if_multi and np.count_nonzero(cur[c]) >= 2):
             for j in range(Kn):
                 k = (offset + j) % Kn
                 if cur[c, k] and not desired[c, k]:
@@ -748,6 +749,7 @@ def _actions_from_desired(
     cur: np.ndarray,
     rng: Optional[np.random.Generator],
     clear_first: bool = False,
+    clear_if_multi: bool = False,
 ) -> np.ndarray:
     """Build (N,) int32 action array from a per-cell (N, K) desired mask.
 
@@ -756,6 +758,7 @@ def _actions_from_desired(
       2. Else if any slot is "stale" (current & not desired) → CLEAR it.
       3. Else NOOP.
 
+    clear_first prioritizes stale slots, clear_if_multi does so only with multiple open slots.
     Tie-breaking: a per-cell rotation offset rotates the slot search order
     so we don't always pick the lowest slot index.
     """
@@ -773,6 +776,7 @@ def _actions_from_desired(
         int(ACTION_CLEAR_BASE),
         int(ACTION_NOOP),
         clear_first,
+        clear_if_multi,
     )
     return actions
 

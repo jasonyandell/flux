@@ -113,3 +113,38 @@ def test_switch_order_and_split_until_next_decision():
             np.testing.assert_array_equal(board.edge_pressure[c, :2], expected)
         board = tick(move(board, clear_first), edge_alpha=1.)
         np.testing.assert_array_equal(board.edge_pressure[c, :2], [0, 5])
+
+
+def test_clear_if_multi_preserves_last_slot_during_switch():
+    from flux_v2.solver_vec import _actions_from_desired, ACTION_CLEAR_BASE, ACTION_SET_BASE
+
+    cur = np.zeros((3, 6), dtype=bool)
+    cur[:, 0] = True
+    cur[1:, 1] = True
+    desired = np.zeros_like(cur)
+    desired[:, 2] = True
+    desired[2, 0] = True
+    actions = _actions_from_desired(np.ones(3, dtype=bool), desired, cur, None, clear_if_multi=True)
+    np.testing.assert_array_equal(actions, [ACTION_SET_BASE + 2, ACTION_CLEAR_BASE, ACTION_CLEAR_BASE + 1])
+
+
+def test_pressure_breaks_equal_attack_scores():
+    from flux_v2.solver_vec import ACTION_NOOP, ACTION_SET_BASE
+    from flux_v2.ring1 import _IDX
+
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(276))
+    c = np.flatnonzero((state.neighbors >= 0).all(axis=1))[0]
+    state.owner[:] = 1
+    state.owner[c] = 0
+    state.strength[:] = MAX_STRENGTH
+    state.outflow[c, 3] = True
+    state.edge_pressure[c, 3] = 5
+    vector = VECTOR.copy()
+    for name in ("rank_pot_attack", "rank_weak", "thr_frontier"):
+        vector[_IDX[name]] = 0.
+    vector[_IDX["thr_base"]] = 1.
+    vector[_IDX["atk_bias"]] = 10.
+    for weight in (-.471, 0., .25, .50):
+        vector[_IDX["rank_press"]] = weight
+        action = field_policy_actions(state, 0, vector=vector)[c]
+        assert action == (ACTION_NOOP if weight > 0 else ACTION_SET_BASE)

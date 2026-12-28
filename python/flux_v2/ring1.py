@@ -324,6 +324,7 @@ def field_policy_actions(
     rank_opp: float = 0.0,
     rank_approach: float = 0.0,
     clear_first: bool = False,
+    clear_if_multi: bool = False,
     rank_capture: float = 0.0,
     rank_coordinated: float = 0.0,
 ) -> np.ndarray:
@@ -485,7 +486,7 @@ def field_policy_actions(
         desired = desired & (rank < count[:, None])
 
     cur = state.outflow.astype(np.bool_)
-    return _actions_from_desired(is_mine, desired, cur, rng, clear_first)
+    return _actions_from_desired(is_mine, desired, cur, rng, clear_first, clear_if_multi)
 
 
 def make_field_solver(vector: np.ndarray):

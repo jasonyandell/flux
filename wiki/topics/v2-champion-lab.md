@@ -6,6 +6,56 @@ last_updated: 2026-12-28
 status: active
 ---
 
+## Flow-preserving switches (2026-12-28)
+
+On R7 seeds 32000–32031, alternating seat groups on each board, zero and
++0.25 each scored 31/32/1 W/L/T against `evolve_r1_rank`. +0.50 scored
+29/32/3. I froze zero before holdout, breaking the tie by distance from
+the parent's negative coefficient. Zero removes the penalty for pressure
+on an existing edge. Only positive values reward keeping it.
+
+The other candidate kept the parent genome. With at least two slots open
+it clears a stale slot before opening a missing one. With one open it sets
+the missing slot first. This still permits two-way splits and ordinary
+cleanup when no replacement is desired.
+
+Same EVAL_WORLD sample as the clear-first test, 200 boards per radius,
+six seats, 22% dead, five ticks per decision, two seat assignments per board.
+Sweeps count WW / LL from the candidate's side.
+
+| Candidate | R7 W/L/T (sweeps) | R12 | R20 | Total |
+|---|---|---|---|---|
+| Conditional clear | 185/189/26 (1/3) | 183/200/17 (1/8) | 191/192/17 (0/0) | 559/581/60 (2/11) |
+| Zero pressure weight | 190/185/25 (2/1) | 194/189/17 (6/2) | 189/188/23 (0/0) | 573/562/65 (8/3) |
+
+Four self-play boards per radius per policy. Count each newly opened enemy
+edge with multiple source slots on the sending tick. Precision and recall
+pool all twelve boards using the original solo and coordinated forecasts.
+
+| Policy | Multi-slot edges | Solo precision / recall | Coordinated precision / recall |
+|---|---:|---|---|
+| Open first | 26,640 | 30.65% / 33.58% | 28.06% / 50.69% |
+| Conditional clear | 27,055 | 27.26% / 33.21% | 25.21% / 50.06% |
+| Zero pressure weight | 24,897 | 29.29% / 34.07% | 25.38% / 50.06% |
+
+Conditional clearing increased the raw overlap count. Zero reduced it by
+1,743 but both forecasts lost precision. These are different trajectories,
+so the counts alone cannot establish how often a given source switches.
+
+From `python/` with the project venv active:
+
+```bash
+slot=~/code/mk5-main/scripts/cpu-slot
+"$slot" --threads 8 -- env PYTHONPATH=. python -m scripts.match_capture --screen-press
+
+for mode in '--clear-if-multi' '--press 0'; do
+  "$slot" --threads 8 --timeout 3600 -- env PYTHONPATH=. python -m scripts.match_capture $mode
+done
+for mode in '' '--clear-if-multi' '--press 0'; do
+  "$slot" --threads 1 -- env PYTHONPATH=. python -m scripts.diagnose_capture --boards 4 $mode
+done
+```
+
 ## What this is
 
 The board of the autonomous "greatest champion" campaign

@@ -6,6 +6,11 @@ last_updated: 2026-12-28
 status: active
 ---
 
+## [2026-12-28 | roster 0344 | Ring 1 switches]
+
+[[v2-champion-lab]]: conditional clearing lost 2–11 on sweeps. Removing
+the pressure penalty won 8–3 with 573 wins in 1,200 games. Keep the incumbent.
+
 ## [2026-12-28 | roster 0306 | capture arrivals]
 
 [[v2-champion-lab]] records matched action changes and arrival errors from

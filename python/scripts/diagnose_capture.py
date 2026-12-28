@@ -6,7 +6,7 @@ from copy import deepcopy
 import numpy as np
 
 from flux_v2 import ACTION_NOOP, apply_actions, tick
-from flux_v2.ring1 import _captures, _coordinated_pressure, _solo_pressure, field_policy_actions
+from flux_v2.ring1 import _IDX, _captures, _coordinated_pressure, _solo_pressure, field_policy_actions
 from flux_v2.state import OPPOSITE_SLOT
 from scripts.evolve_champion import _get_board
 from scripts.match_capture import VECTOR
@@ -45,6 +45,7 @@ def observe(counts, before, opened, sent, arrived, forecasts):
             continue
         actual = sent.owner[target] != seat and arrived.owner[target] == seat
         for name, forecast in forecasts.items():
+            counts[name]["multi"] += int(sent.outflow[source].sum() > 1)
             predicted = forecast[source, slot]
             label = ("T" if predicted == actual else "F") + ("P" if predicted else "N")
             counts[name][label] += 1
@@ -52,7 +53,10 @@ def observe(counts, before, opened, sent, arrived, forecasts):
                 counts[name][label, cause(before, sent, source, slot, seat, predicted)] += 1
 
 
-def run(radius, seed, limit=3000, clear_first=False):
+def run(radius, seed, limit=3000, clear_first=False, clear_if_multi=False, press=None):
+    vector = VECTOR.copy()
+    if press is not None:
+        vector[_IDX["rank_press"]] = press
     cfg = dict(radius=radius, num_players=6, connect_mode="retry",
                num_dead_cells=round(.22 * (1 + 3 * radius * (radius + 1))))
     state = _get_board(seed, cfg)
@@ -69,9 +73,9 @@ def run(radius, seed, limit=3000, clear_first=False):
                 mine = state.owner == seat
                 if not mine.any():
                     continue
-                trials = {name: field_policy_actions(state, seat, deepcopy(rng), VECTOR, clear_first=clear_first, **{name: weight})
+                trials = {name: field_policy_actions(state, seat, deepcopy(rng), vector, clear_first=clear_first, clear_if_multi=clear_if_multi, **{name: weight})
                           for name, weight in BONUSES.items()}
-                actions[mine] = field_policy_actions(state, seat, rng, VECTOR, clear_first=clear_first)[mine]
+                actions[mine] = field_policy_actions(state, seat, rng, vector, clear_first=clear_first, clear_if_multi=clear_if_multi)[mine]
                 strength = state.strength[state.neighbors[mine]]
                 forecasts["rank_capture"][mine] = _captures(_solo_pressure(state, seat)[mine, None], strength)
                 forecasts["rank_coordinated"][mine] = _captures(_coordinated_pressure(state, seat)[mine], strength)
@@ -107,11 +111,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--boards", type=int, default=4)
     parser.add_argument("--clear-first", action="store_true")
+    parser.add_argument("--clear-if-multi", action="store_true")
+    parser.add_argument("--press", type=float)
     args = parser.parse_args()
     for radius in (7, 12, 20):
         totals = {name: Counter() for name in (*BONUSES, "split_solo", "split_allied")}
         for seed in range(306000 + radius * 1000, 306000 + radius * 1000 + args.boards):
-            for name, counts in run(radius, seed, clear_first=args.clear_first).items():
+            for name, counts in run(radius, seed, clear_first=args.clear_first, clear_if_multi=args.clear_if_multi, press=args.press).items():
                 totals[name].update(counts)
         for name, c in totals.items():
             print(radius, name, dict(c), "precision", rate(c["TP"], c["TP"] + c["FP"]),
