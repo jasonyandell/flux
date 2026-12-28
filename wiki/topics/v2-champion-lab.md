@@ -140,6 +140,96 @@ ranking genes that can reorder attacks, `rank_pot_attack`, `rank_press` and
 `rank_weak`, each added to `evolve_r0` and dropped from `evolve_r1_ms`. The gate
 arms are a control on 60 boards: every one must split or time out.
 
+**Result: `evolve_r1_ms` picks its attacks by value; `evolve_r0` picks them by
+direction.** Both open one edge per cell. When a cell can attack several
+neighbours, `evolve_r0` scores them all alike and takes the first in
+`HEX_DIRECTIONS` order, starting at (+1, 0). `evolve_r1_ms` takes the neighbour
+with the highest potential (`rank_pot_attack` 0 → 1.11). That one gene, added to
+`evolve_r0`, does as well as the whole ranking group.
+
+| Arm | Opponent | Radius | Boards | Wins / losses / timeouts | Sweeps for–against | Split | Unresolved | Sign test p |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `r0+base` | `evolve_r0` | 7 | 200 | 187 / 191 / 22 | 8–7 | 167 | 18 | 1 |
+| `r0+base` | `evolve_r0` | 12 | 200 | 192 / 199 / 9 | 5–8 | 179 | 8 | 0.58 |
+| `r0+base` | `evolve_r0` | 20 | 200 | 183 / 196 / 21 | 1–5 | 177 | 17 | 0.22 |
+| `r0+base` | `evolve_r0` | All | 600 | 562 / 586 / 52 | 14–20 | 523 | 43 | 0.39 |
+| `r0+gate` | `evolve_r0` | 7 | 20 | 18 / 18 / 4 | 0–0 | 18 | 2 | 1 |
+| `r0+gate` | `evolve_r0` | 12 | 20 | 19 / 19 / 2 | 0–0 | 19 | 1 | 1 |
+| `r0+gate` | `evolve_r0` | 20 | 20 | 17 / 17 / 6 | 0–0 | 17 | 3 | 1 |
+| `r0+gate` | `evolve_r0` | All | 60 | 54 / 54 / 12 | 0–0 | 54 | 6 | 1 |
+| `r0+rank` | `evolve_r0` | 7 | 200 | 209 / 158 / 33 | 23–4 | 143 | 30 | 0.00031 |
+| `r0+rank` | `evolve_r0` | 12 | 200 | 211 / 171 / 18 | 20–5 | 159 | 16 | 0.0041 |
+| `r0+rank` | `evolve_r0` | 20 | 200 | 207 / 168 / 25 | 11–1 | 165 | 23 | 0.0063 |
+| `r0+rank` | `evolve_r0` | All | 600 | 627 / 497 / 76 | 54–10 | 467 | 69 | 2e-08 |
+| `r0+rank_pot_attack` | `evolve_r0` | 7 | 200 | 197 / 164 / 39 | 18–3 | 146 | 33 | 0.0015 |
+| `r0+rank_pot_attack` | `evolve_r0` | 12 | 200 | 218 / 168 / 14 | 25–5 | 157 | 13 | 0.00032 |
+| `r0+rank_pot_attack` | `evolve_r0` | 20 | 200 | 206 / 179 / 15 | 10–1 | 177 | 12 | 0.012 |
+| `r0+rank_pot_attack` | `evolve_r0` | All | 600 | 621 / 511 / 68 | 53–9 | 480 | 58 | 1.1e-08 |
+| `r0+rank_press` | `evolve_r0` | 7 | 200 | 144 / 214 / 42 | 2–26 | 135 | 37 | 3e-06 |
+| `r0+rank_press` | `evolve_r0` | 12 | 200 | 152 / 228 / 20 | 2–33 | 147 | 18 | 3.7e-08 |
+| `r0+rank_press` | `evolve_r0` | 20 | 200 | 162 / 219 / 19 | 0–24 | 161 | 15 | 1.2e-07 |
+| `r0+rank_press` | `evolve_r0` | All | 600 | 458 / 661 / 81 | 4–83 | 443 | 70 | 3e-20 |
+| `r0+rank_weak` | `evolve_r0` | 7 | 200 | 197 / 171 / 32 | 16–5 | 152 | 27 | 0.027 |
+| `r0+rank_weak` | `evolve_r0` | 12 | 200 | 199 / 184 / 17 | 8–3 | 174 | 15 | 0.23 |
+| `r0+rank_weak` | `evolve_r0` | 20 | 200 | 194 / 185 / 21 | 3–0 | 182 | 15 | 0.25 |
+| `r0+rank_weak` | `evolve_r0` | All | 600 | 590 / 540 / 70 | 27–8 | 508 | 57 | 0.0019 |
+| `r1` | `evolve_r0` | 7 | 200 | 210 / 172 / 18 | 23–4 | 157 | 16 | 0.00031 |
+| `r1` | `evolve_r0` | 12 | 200 | 206 / 179 / 15 | 15–4 | 168 | 13 | 0.019 |
+| `r1` | `evolve_r0` | 20 | 200 | 197 / 183 / 20 | 5–1 | 177 | 17 | 0.22 |
+| `r1` | `evolve_r0` | All | 600 | 613 / 534 / 53 | 43–9 | 502 | 46 | 2e-06 |
+| `r1-base` | `evolve_r1_ms` | 7 | 200 | 187 / 181 / 32 | 7–4 | 165 | 24 | 0.55 |
+| `r1-base` | `evolve_r1_ms` | 12 | 200 | 203 / 184 / 13 | 15–4 | 169 | 12 | 0.019 |
+| `r1-base` | `evolve_r1_ms` | 20 | 200 | 200 / 185 / 15 | 7–1 | 180 | 12 | 0.07 |
+| `r1-base` | `evolve_r1_ms` | All | 600 | 590 / 550 / 60 | 29–9 | 514 | 48 | 0.0017 |
+| `r1-gate` | `evolve_r1_ms` | 7 | 20 | 19 / 19 / 2 | 0–0 | 19 | 1 | 1 |
+| `r1-gate` | `evolve_r1_ms` | 12 | 20 | 20 / 20 / 0 | 0–0 | 20 | 0 | 1 |
+| `r1-gate` | `evolve_r1_ms` | 20 | 20 | 20 / 20 / 0 | 0–0 | 20 | 0 | 1 |
+| `r1-gate` | `evolve_r1_ms` | All | 60 | 59 / 59 / 2 | 0–0 | 59 | 1 | 1 |
+| `r1-rank` | `evolve_r1_ms` | 7 | 200 | 171 / 217 / 12 | 6–30 | 153 | 11 | 7e-05 |
+| `r1-rank` | `evolve_r1_ms` | 12 | 200 | 180 / 213 / 7 | 4–17 | 172 | 7 | 0.0072 |
+| `r1-rank` | `evolve_r1_ms` | 20 | 200 | 181 / 201 / 18 | 2–8 | 175 | 15 | 0.11 |
+| `r1-rank` | `evolve_r1_ms` | All | 600 | 532 / 631 / 37 | 12–55 | 500 | 33 | 1e-07 |
+| `r1-rank_pot_attack` | `evolve_r1_ms` | 7 | 200 | 145 / 242 / 13 | 3–50 | 135 | 12 | 5.5e-12 |
+| `r1-rank_pot_attack` | `evolve_r1_ms` | 12 | 200 | 137 / 256 / 7 | 1–57 | 135 | 7 | 4.1e-16 |
+| `r1-rank_pot_attack` | `evolve_r1_ms` | 20 | 200 | 144 / 231 / 25 | 0–38 | 140 | 22 | 7.3e-12 |
+| `r1-rank_pot_attack` | `evolve_r1_ms` | All | 600 | 426 / 729 / 45 | 4–145 | 410 | 41 | 5.7e-38 |
+| `r1-rank_press` | `evolve_r1_ms` | 7 | 200 | 187 / 195 / 18 | 2–5 | 180 | 13 | 0.45 |
+| `r1-rank_press` | `evolve_r1_ms` | 12 | 200 | 196 / 197 / 7 | 2–2 | 190 | 6 | 1 |
+| `r1-rank_press` | `evolve_r1_ms` | 20 | 200 | 192 / 191 / 17 | 2–1 | 184 | 13 | 1 |
+| `r1-rank_press` | `evolve_r1_ms` | All | 600 | 575 / 583 / 42 | 6–8 | 554 | 32 | 0.79 |
+| `r1-rank_weak` | `evolve_r1_ms` | 7 | 200 | 185 / 196 / 19 | 3–8 | 174 | 15 | 0.23 |
+| `r1-rank_weak` | `evolve_r1_ms` | 12 | 200 | 192 / 194 / 14 | 1–2 | 187 | 10 | 1 |
+| `r1-rank_weak` | `evolve_r1_ms` | 20 | 200 | 188 / 190 / 22 | 0–0 | 186 | 14 | 1 |
+| `r1-rank_weak` | `evolve_r1_ms` | All | 600 | 565 / 580 / 55 | 4–10 | 547 | 39 | 0.18 |
+
+- The gate arms split or timed out on all 120 boards, as they must.
+- With the gate inert, `r0+rank` and `r1-base` are the same player, and so are
+  `r0+base` and `r1-rank`. The first pair beats both endpoints.
+- **The base group did not help.** Added to `evolve_r0` it made no clear
+  difference; taken out of `evolve_r1_ms` it left a better player.
+- `rank_press` at −0.47 turns a cell away from the edge it is already using. As
+  the only attack ranking it loses badly, which is probably why dropping
+  `rank_pot_attack` alone costs so much: `rank_press` is then left in charge.
+
+**A better player, `evolve_r1_rank`.** It is the `r1-base` arm: `evolve_r1_ms`
+with `evolve_r0`'s base weights. Because it was picked after seeing the table, it
+played `evolve_r1_ms` again on new boards, seeds 24300 to 24499 at each radius:
+
+| Arm | Opponent | Radius | Boards | Wins / losses / timeouts | Sweeps for–against | Split | Unresolved | Sign test p |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `r1-base` | `evolve_r1_ms` | 7 | 200 | 196 / 188 / 16 | 11–5 | 170 | 14 | 0.21 |
+| `r1-base` | `evolve_r1_ms` | 12 | 200 | 205 / 179 / 16 | 13–1 | 172 | 14 | 0.0018 |
+| `r1-base` | `evolve_r1_ms` | 20 | 200 | 199 / 175 / 26 | 8–0 | 169 | 23 | 0.0078 |
+| `r1-base` | `evolve_r1_ms` | All | 600 | 600 / 542 / 58 | 32–6 | 511 | 51 | 2.4e-05 |
+
+It is now in `flux_v2/evolved.json` and is the best research player. The lead is
+still small, and most boards still go to whichever side the deal favours. It has
+not been scored in the lab's table or against Ring 2.
+
+`rank_weak`, which prefers weak enemies, also helped alone (27–8), but was not
+missed when dropped (4–10, p = 0.18). Eleven arms were tested, so read single
+p-values near 0.01 with that in mind.
+
 ## 2026-12-27 · Does seeing the opponent widen the lead?
 
 The lead over `evolve_r0` held at 52.5% and 52.8% of decided games.

@@ -37,6 +37,10 @@ def test_adding_one_group_is_dropping_the_other_two(group):
     assert (opponent, other_opponent) == ("evolve_r0", "evolve_r1_ms")
 
 
+def test_the_named_player_is_the_arm_that_won():
+    assert (list(EVOLVED["evolve_r1_rank"]["genome"].values()) == parse_arm("r1-base")[0]).all()
+
+
 def test_the_attack_gate_never_closes():
     # Both features lie in [0, 1], so the gate is least at a corner.
     for v in (R0, R1):

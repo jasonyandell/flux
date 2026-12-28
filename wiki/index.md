@@ -50,8 +50,9 @@ v2 research (freshest first):
   (`python/scripts/champion_lab.py`) runs evolution experiments, evaluates
   every checkpoint across scales vs the baseline, and ranks a leaderboard;
   at rest since 2026-06-16. Start here for current standings. Best
-  player: `evolve_r1_ms`, 19 weights evolved from `evolve_r0`, which it beats
-  88–32 on boards won from both seats (2026-12-27). June's crown for
+  player: `evolve_r1_rank`, which is `evolve_r1_ms` with the base weights of
+  `evolve_r0`. It beats `evolve_r1_ms` 61–15 on boards won from both seats
+  (2026-12-27). June's crown for
   `evolve_r0_r20` came from scoring it and `evolve_r0` on different boards.
 - [[topics/v2-beat-the-solver-plan|v2-beat-the-solver-plan]] —
   **the active ML program** (2026-06-12). Diagnosis: the BC/PPO failures

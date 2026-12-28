@@ -1801,3 +1801,11 @@ Ring 0 across both seeds, one fewer sweep than Ring 1.
 
 **Touched pages:** [[v2-champion-lab]]
 **Updated:** Generation 17 lost both sweep comparisons with Ring 1 and beat Ring 0 twice.
+
+## [2026-12-27 | roster 0241 | What evolve_r1_ms does differently]
+
+**Touched pages:** [[v2-champion-lab]] [[index]]
+**Added:** Ablation by gene group on 600 matched boards an arm. The gain comes
+from ranking attacks by potential; the attack gate and throttle change nothing.
+**Updated:** `evolve_r1_rank` is the best research player, 61–15 over
+`evolve_r1_ms`.

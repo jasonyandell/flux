@@ -112,5 +112,30 @@
    "thr_base": 0.6505155883102244,
    "thr_frontier": 0.2939139077163837
   }
+ },
+ "evolve_r1_rank": {
+  "ring": 1,
+  "about": "evolve_r1_ms with the base weights of evolve_r0, from the 2026-12-27 ablation. The best evolved player: beats evolve_r1_ms from both seats 61-15 of 1,200 boards.",
+  "genome": {
+   "gamma": 0.8600491805801932,
+   "w_weak": 0.004826171461030123,
+   "w_enemy": 0.0,
+   "w_expand": 1.317560744227337,
+   "w_defense": 0.586991435639549,
+   "w_enemy_strong": 0.0,
+   "w_mine": 0.0,
+   "relay_margin": 0.0,
+   "fanout_eps": 3.862751035438322e-05,
+   "atk_bias": 1.0239158081090014,
+   "atk_pot": -0.44220270736021927,
+   "atk_weak": -0.5674156560692976,
+   "rank_tier": 979.1428543083335,
+   "rank_pot_attack": 1.1126736431224118,
+   "rank_pot_relay": 0.4928048609684884,
+   "rank_press": -0.4711444544133822,
+   "rank_weak": 0.206485013891421,
+   "thr_base": 1.0,
+   "thr_frontier": 0.2939139077163837
+  }
  }
 }
