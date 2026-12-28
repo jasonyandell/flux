@@ -118,6 +118,28 @@ _Updated 2026-12-27 · baseline `lightning_sum_throttled` = 0.50 · 0 running, 1
 | 12 | 0.675 | 68% | 67% | `ms_ring2_p12` | R7=67% R12=67% R20=69% | 22–5 of 600 |  |
 
 
+## 2026-12-27 · What evolve_r1_ms does differently
+
+`python/scripts/ablate_r1.py` splits the genes that differ into three groups
+and plays hybrids against the endpoint each is one step from.
+
+- **base**: `gamma`, `w_weak`, `w_expand`, `w_defense`, `fanout_eps`, `thr_base`
+- **gate**: `atk_bias`, `atk_pot`, `atk_weak`
+- **rank**: `rank_tier`, `rank_pot_attack`, `rank_pot_relay`, `rank_press`,
+  `rank_weak`, `thr_frontier`
+
+**Two parts cannot change a move** (`tests/test_v2_ablate_r1.py`). The gate is
+least at 1.024 − 0.442 − 0.567 = +0.014, so every attack stays allowed, as in
+`evolve_r0`. The throttle rounds to one slot for every mix of the two genomes.
+
+**Protocol, fixed before the games.** Six seats, R=7/12/20, 22% dead, AI every
+five ticks, 3,000 ticks, several survivors count as a timeout. New boards, seeds
+24100 to 24299 at each radius, both seat groups. Each arm gets all 600 boards,
+no early stop: `r1`, `r0+base`, `r0+rank`, `r1-base`, `r1-rank`, then the three
+ranking genes that can reorder attacks, `rank_pot_attack`, `rank_press` and
+`rank_weak`, each added to `evolve_r0` and dropped from `evolve_r1_ms`. The gate
+arms are a control on 60 boards: every one must split or time out.
+
 ## 2026-12-27 · Does seeing the opponent widen the lead?
 
 The lead over `evolve_r0` held at 52.5% and 52.8% of decided games.
