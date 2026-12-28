@@ -28,3 +28,16 @@ def test_it_plays(name):
     state, _, _, _ = run_game(6, 4, 8, 5, 300, np.random.default_rng(1),
                               [name, "lightning_sum"] * 2, record_stride=10 ** 9)
     assert (state.owner[state.owner >= 0] % 2 == 0).any()
+
+
+def test_rank_only_keeps_the_parent_exactly_outside_four_weights():
+    from scripts.evolve_champion import ranking_bounds
+
+    names, _, lo, hi, _ = ring_spec(1)
+    parent = np.array(list(EVOLVED["evolve_r1_rank"]["genome"].values()))
+    lower, upper = ranking_bounds(names, parent, lo, hi)
+    for i, name in enumerate(names):
+        if name in {"rank_pot_attack", "rank_pot_relay", "rank_press", "rank_weak"}:
+            assert (lower[i], upper[i]) == (lo[i], hi[i])
+        else:
+            assert lower[i] == upper[i] == parent[i]

@@ -6,6 +6,11 @@ last_updated: 2026-12-27
 status: active
 ---
 
+## [2026-12-27 | roster 0273 | four ranking weights]
+
+[[v2-champion-lab]] records 167–7 sweeps for `evolve_r1_rank` against
+`evolve_r2_ms` and 1–8 for the ranking-only fit against its parent.
+
 ## [2026-12-27 | roster 0178 | friendly approaches]
 
 [[v2-champion-lab]] records 55 wins, 57 losses and eight timeouts for

@@ -37,6 +37,39 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
 
+## 2026-12-27 · Evolving four ranking weights
+
+Before fitting, fix holdout seed 273000 in `scripts/evolve_champion.py`
+(`--eval-suite --confirm-pairs 200 --dead-frac .22 --workers 8`). Both
+comparisons use the same 200 fresh boards per radius, six seats, even and
+odd swapped, AI every five ticks, 3,000 ticks, retry connectivity and edge
+alpha 1. A sweep wins both games. Unresolved means at least one timeout.
+
+| First vs second | R | Wins / losses / timeouts | Sweeps first–second | Split | Unresolved |
+|---|---:|---:|---:|---:|---:|
+| `evolve_r1_rank` vs `evolve_r2_ms` | 7 | 240 / 146 / 14 | 50–4 | 133 | 13 |
+| same | 12 | 262 / 134 / 4 | 65–2 | 129 | 4 |
+| same | 20 | 250 / 133 / 17 | 52–1 | 130 | 17 |
+| Fit vs `evolve_r1_rank` | 7 | 183 / 189 / 28 | 0–3 | 174 | 23 |
+| same | 12 | 186 / 200 / 14 | 0–4 | 184 | 12 |
+| same | 20 | 184 / 191 / 25 | 1–1 | 180 | 18 |
+
+Keep `evolve_r1_rank`. The fit swept one board to its parent's eight
+(two-sided exact sign p = 0.039). Only nine boards separated them on
+sweeps. The training gain failed to transfer in this short run.
+
+The parent swept 167–7 against June's ms_ring2 warm start. For the fit,
+run from `python/` with `python scripts/evolve_champion.py --ring 1
+--init evolve_r1_rank --rank-only --opponent evolve_r1_rank --radii 7,12,20
+--dead-frac .22 --seed 273 --boards 12 --pop 8 --generations 8 --workers 8
+--replay-every 0 --out /tmp/fit.json`. Confirm with `--ring 1 --resume
+/tmp/fit.json --eval-opponent evolve_r1_rank --seed 273000` and the suite
+flags above. The 12 fixed training boards gave the parent 0.5273 and the
+generation 5 winner 0.5453. Equal mutation bounds kept all other weights
+exact through recombination and resume. The winner's four weights in order
+(`rank_pot_attack`, `rank_pot_relay`, `rank_press`, `rank_weak`) were
+`[1.1964856101974184, 0.6236997129059996, -0.6643863955573174, 0.2130604080329487]`.
+
 ## Edge voting against Ring 1 (2026-12-27)
 
 `edge_vote` is a hand-written trial of [[v2-edge-voting-policy]]. Each owned

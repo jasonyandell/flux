@@ -498,6 +498,15 @@ def _confirm(best_vec, ring, cfg, pairs: int, seed: int, radii=None,
 # ---------------------------------------------------------------------------
 
 
+RANK_GENES = ("rank_pot_attack", "rank_pot_relay", "rank_press", "rank_weak")
+
+
+def ranking_bounds(names, start, lo, hi):
+    """Equal bounds pin frozen genes even after floating-point recombination."""
+    active = np.isin(names, RANK_GENES)
+    return np.where(active, lo, start), np.where(active, hi, start)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ring", type=int, choices=(0, 1, 2), default=0)
@@ -520,9 +529,11 @@ def main() -> None:
     ap.add_argument("--connect-mode", choices=("retry", "carve"), default="retry")
     ap.add_argument("--opponent", type=str, default="lightning_sum_throttled")
     ap.add_argument("--init", type=str, default="",
-                    help="rings 1 and 2: start at the preceding ring player in "
-                         "flux_v2/evolved.json, e.g. evolve_r0, not at "
-                         "lightning_sum_throttled")
+                    help="start from a registered player in this ring or the "
+                         "preceding ring (flux_v2/evolved.json)")
+    ap.add_argument("--rank-only", action="store_true",
+                    help="ring 1: mutate only attack and relay potential, "
+                         "pressure and weakness weights")
     ap.add_argument("--off-cliffs", action="store_true",
                     help="rings 1 and 2: restrict mutation bounds so that "
                          "one step does not lose the game")
@@ -564,9 +575,11 @@ def main() -> None:
     if args.init:
         player = json.loads((REPO_ROOT / "python" / "flux_v2" / "evolved.json")
                             .read_text())[args.init]
-        if player["ring"] != args.ring - 1 or args.anchor_coef:
-            ap.error("--init needs a player one ring below, without an anchor")
-        if args.ring == 1:
+        if player["ring"] == args.ring:
+            x0 = np.array([player["genome"][name] for name in names], dtype=float)
+        elif player["ring"] != args.ring - 1 or args.anchor_coef:
+            ap.error("--init requires the same ring or the preceding ring without an anchor")
+        elif args.ring == 1:
             x0 = from_ring0(player["genome"])
         else:
             x0 = np.array([player["genome"][name] for name in R1_NAMES] +
@@ -581,7 +594,7 @@ def main() -> None:
         "opponent": args.opponent, "dom_coef": args.dom_coef,
         "anchor_coef": args.anchor_coef,
         "radii": radii, "dead_frac": dead_frac, "init": args.init,
-        "off_cliffs": args.off_cliffs,
+        "off_cliffs": args.off_cliffs, "rank_only": args.rank_only,
     }
     world = {k: cfg[k] for k in WORLD_KEYS}
 
@@ -621,8 +634,15 @@ def main() -> None:
         print(f"resumed gen {start_gen}, best {best_fit:.4f}: "
               f"{describe_diff(args.ring, best_vec)}")
 
+    if args.rank_only and args.ring != 1:
+        ap.error("--rank-only requires ring 1")
+    if args.rank_only and not cfg.get("rank_only"):
+        ap.error("cannot switch an existing run to --rank-only")
     if cfg.get("off_cliffs"):  # a resumed run keeps its bounds
         lo, hi = off_cliffs(lo, hi)
+
+    if cfg.get("rank_only"):
+        lo, hi = ranking_bounds(names, mean, lo, hi)
 
     if args.confirm_pairs > 0:
         eval_radii = [int(r) for r in args.eval_radii.split(",") if r.strip()]
