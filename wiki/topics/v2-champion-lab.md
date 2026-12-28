@@ -37,6 +37,36 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
 
+## 2026-12-27 · Can this attack capture alone?
+
+The research-only `rank_capture` bonus applies to gated enemy attacks.
+Under snap physics with one open slot, add the source's regen and incoming
+friendly pressure, fill its missing strength and cap overflow at MAX_EDGE.
+That pressure arrives next tick. Against an isolated enemy at its observed
+strength it must strictly exceed min(1000, strength + 5). Equality leaves
+the defender alive. This estimates a solo hit. Intervening captures, other
+incoming flows at the target and temporarily open extra slots can change it.
+See `python/flux_v2/step.py` and `python/flux_v2/ring1.py`.
+
+From `python/` run `../../mk5-main/scripts/cpu-slot --threads 8 --timeout 3600
+-- env PYTHONPATH=. python -m scripts.match_capture` in the Flux environment.
+Only the bonus varied against `evolve_r1_rank`. On R7 seeds 27600–27631,
+0.05, 0.25 and 1.0 each scored 30/30/4 with 0–0 sweeps, 29 splits and
+three unresolved pairs. Freeze the smallest tied value, 0.05. Append
+`--confirm 0.05` for 200 boards per radius, six seats swapping parity,
+22% dead rounded to nearest cell, retry connectivity, alpha 1, AI every
+five ticks and 3000 ticks maximum. Any pair with a timeout is unresolved.
+
+| Radius | Seeds | W/L/T | Sweeps bonus–parent | Split | Unresolved |
+|---|---|---|---|---|---|
+| 7 | 283000–283199 | 189/189/22 | 2–2 | 179 | 17 |
+| 12 | 288000–288199 | 191/193/16 | 0–2 | 188 | 10 |
+| 20 | 296000–296199 | 188/184/28 | 1–0 | 182 | 17 |
+
+Keep `evolve_r1_rank`. The bonus won 568 games and lost 566 with 66
+timeouts. Of 600 pairs, 549 split and 44 were unresolved. Only seven
+boards separated the players by sweeps, 3–4.
+
 ## 2026-12-27 · Evolving four ranking weights
 
 Before fitting, fix holdout seed 273000 in `scripts/evolve_champion.py`

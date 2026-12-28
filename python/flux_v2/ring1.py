@@ -39,6 +39,8 @@ from .state import (
     MAX_EDGE,
     MAX_STRENGTH,
     NEUTRAL,
+    OPPOSITE_SLOT,
+    REGEN_BASE_PER_TICK,
     State,
 )
 
@@ -281,6 +283,23 @@ def opp_potential(
 # ---------------------------------------------------------------------------
 
 
+def _solo_pressure(state: State, seat: int) -> np.ndarray:
+    """Snap physics, one open slot. Only friendly input can overflow this tick."""
+    sources = np.flatnonzero(state.owner == seat)
+    neighbors = state.neighbors[sources]
+    incoming = state.edge_pressure[neighbors, OPPOSITE_SLOT]
+    friendly = (neighbors >= 0) & (state.owner[neighbors] == seat)
+    supply = REGEN_BASE_PER_TICK + np.where(friendly, incoming, 0).sum(axis=1, dtype=float)
+    pressure = np.zeros(state.N, dtype=np.float32)
+    pressure[sources] = np.clip(supply - (MAX_STRENGTH - state.strength[sources]), 0, MAX_EDGE)
+    return pressure
+
+
+def _captures(pressure, strength):
+    """Isolated enemy on arrival, assuming no intervening change or support."""
+    return pressure > np.minimum(MAX_STRENGTH, strength.astype(float) + REGEN_BASE_PER_TICK)
+
+
 def field_policy_actions(
     state: State,
     seat: int,
@@ -292,6 +311,7 @@ def field_policy_actions(
     atk_opp: float = 0.0,
     rank_opp: float = 0.0,
     rank_approach: float = 0.0,
+    rank_capture: float = 0.0,
 ) -> np.ndarray:
     """Ring 1 policy: (N,) int32 actions for `seat` from genome `vector`.
 
@@ -426,6 +446,11 @@ def field_policy_actions(
         # bloc covets. Guarded so Ring 1's score is byte-identical.
         if opp_d is not None and rank_opp != 0.0:
             score = score + rank_opp * opp_d
+        if rank_capture:
+            pressure = _solo_pressure(state, seat)
+            score += rank_capture * (attack & enemy_d & _captures(
+                pressure[:, None], strength[nb_safe]
+            ))
         if rank_approach:
             # Every desired edge starts at a friendly cell. Exclude it.
             approaches = friendly.sum(axis=1)

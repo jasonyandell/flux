@@ -6,6 +6,11 @@ last_updated: 2026-12-27
 status: active
 ---
 
+## [2026-12-27 | roster 0276 | solo capture bonus]
+
+[[v2-champion-lab]] records 3–4 sweeps for the frozen 0.05 bonus against
+`evolve_r1_rank`. Keep the incumbent.
+
 ## [2026-12-27 | roster 0273 | four ranking weights]
 
 [[v2-champion-lab]] records 167–7 sweeps for `evolve_r1_rank` against
