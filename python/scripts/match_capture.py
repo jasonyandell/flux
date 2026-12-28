@@ -14,11 +14,11 @@ VECTOR = list(EVOLVED[PARENT]["genome"].values())
 
 
 def match(job):
-    weight, radius, seed = job
+    weight, radius, seed, bonus = job
     cfg = dict(radius=radius, num_players=6, num_dead_cells=round(.22 * (1 + 3 * radius * (radius + 1))),
                connect_mode="retry", ai_period_ticks=5, edge_alpha=1., max_ticks=3000)
     board = _get_board(seed, cfg)
-    candidate = partial(field_policy_actions, vector=VECTOR, rank_capture=weight)
+    candidate = partial(field_policy_actions, vector=VECTOR, **{bonus: weight})
     pair = ""
     for half in range(2):
         score = _play(board, candidate, _solver_instance(PARENT), set(range(half, 6, 2)),
@@ -30,12 +30,16 @@ def match(job):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--confirm", type=float)
-    weight = parser.parse_args().confirm
-    trials = [(w, 7, 27600, 32) for w in (.05, .25, 1.)] if weight is None else [
-        (weight, r, 276000 + 1000 * r, 200) for r in (7, 12, 20)]
+    parser.add_argument("--coordinated", action="store_true")
+    args = parser.parse_args()
+    weight = args.confirm
+    bonus = "rank_coordinated" if args.coordinated else "rank_capture"
+    base = 293 if args.coordinated else 276
+    trials = [(w, 7, base * 100, 32) for w in (.05, .25, 1.)] if weight is None else [
+        (weight, r, base * 1000 + 1000 * r, 200) for r in (7, 12, 20)]
     with get_context("spawn").Pool(8) as pool:
         for w, radius, start, count in trials:
-            pairs = Counter(pool.imap_unordered(match, [(w, radius, s) for s in range(start, start + count)]))
+            pairs = Counter(pool.imap_unordered(match, [(w, radius, s, bonus) for s in range(start, start + count)]))
             games = Counter()
             for pair, n in pairs.items():
                 for side in pair:

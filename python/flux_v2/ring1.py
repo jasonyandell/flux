@@ -295,6 +295,15 @@ def _solo_pressure(state: State, seat: int) -> np.ndarray:
     return pressure
 
 
+def _coordinated_pressure(state: State, seat: int) -> np.ndarray:
+    """Replace the candidate edge with solo overflow, holding allied edges fixed."""
+    neighbors = state.neighbors
+    friendly = (neighbors >= 0) & (state.owner[neighbors] == seat)
+    incoming = state.edge_pressure[neighbors, OPPOSITE_SLOT]
+    support = np.where(friendly, incoming, 0).sum(axis=1, dtype=float)
+    return _solo_pressure(state, seat)[:, None] + (support[neighbors] - state.edge_pressure)
+
+
 def _captures(pressure, strength):
     """Isolated enemy on arrival, assuming no intervening change or support."""
     return pressure > np.minimum(MAX_STRENGTH, strength.astype(float) + REGEN_BASE_PER_TICK)
@@ -312,6 +321,7 @@ def field_policy_actions(
     rank_opp: float = 0.0,
     rank_approach: float = 0.0,
     rank_capture: float = 0.0,
+    rank_coordinated: float = 0.0,
 ) -> np.ndarray:
     """Ring 1 policy: (N,) int32 actions for `seat` from genome `vector`.
 
@@ -450,6 +460,11 @@ def field_policy_actions(
             pressure = _solo_pressure(state, seat)
             score += rank_capture * (attack & enemy_d & _captures(
                 pressure[:, None], strength[nb_safe]
+            ))
+        if rank_coordinated:
+            pressure = _coordinated_pressure(state, seat)
+            score += rank_coordinated * (attack & enemy_d & _captures(
+                pressure, strength[nb_safe]
             ))
         if rank_approach:
             # Every desired edge starts at a friendly cell. Exclude it.

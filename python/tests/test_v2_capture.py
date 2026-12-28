@@ -1,7 +1,7 @@
 """One-slot attack under snap pressure."""
 import numpy as np
 
-from flux_v2.ring1 import _captures, _solo_pressure, field_policy_actions
+from flux_v2.ring1 import _captures, _coordinated_pressure, _solo_pressure, field_policy_actions
 from flux_v2.state import MAX_EDGE, MAX_STRENGTH, OPPOSITE_SLOT
 from scripts.match_capture import PARENT, VECTOR
 from scripts.run_v2_solver import SOLVERS, _build_initial_state
@@ -18,8 +18,9 @@ def test_overflow_and_zero_weight():
     state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(276))
     for seat in range(6):
         expected = SOLVERS[PARENT](state, seat, np.random.default_rng(1))
-        actual = field_policy_actions(state, seat, np.random.default_rng(1), VECTOR, rank_capture=0)
+        actual = field_policy_actions(state, seat, np.random.default_rng(1), VECTOR, rank_capture=0, rank_coordinated=0)
         np.testing.assert_array_equal(actual, expected)
+        assert actual.tobytes() == expected.tobytes()
 
     c = np.flatnonzero((state.neighbors >= 0).all(axis=1))[0]
     a, b, enemy = state.neighbors[c, :3]
@@ -50,3 +51,37 @@ def test_bonus_selects_enemy_only_above_threshold():
     assert move(10) == move(0)
     state.edge_pressure[donor, OPPOSITE_SLOT[0]] = 11
     assert move(10) == 1
+
+
+def test_coordinated_replaces_own_edge_and_counts_only_friendly_support():
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(293))
+    target = np.flatnonzero((state.neighbors >= 0).all(axis=1))[0]
+    source, ally, rival = state.neighbors[target, :3]
+    state.owner[:] = 1
+    state.owner[[source, ally]] = 0
+    state.strength[source] = MAX_STRENGTH
+    state.strength[target] = 10
+    slot = OPPOSITE_SLOT[0]
+    state.edge_pressure[source, slot] = 80
+    state.edge_pressure[rival, OPPOSITE_SLOT[2]] = 90
+    assert _solo_pressure(state, 0)[source] == 5
+    for support, captures in [(10, False), (11, True)]:
+        state.edge_pressure[ally, OPPOSITE_SLOT[1]] = support
+        pressure = _coordinated_pressure(state, 0)[source, slot]
+        assert pressure == 5 + support
+        assert _captures(pressure, state.strength[target]) == captures
+
+
+def test_ally_can_tip_a_gated_attack_that_solo_cannot_win():
+    state, _ = _build_initial_state(7, 6, 37, np.random.default_rng(293))
+    source = np.flatnonzero((state.neighbors >= 0).all(axis=1))[0]
+    target = state.neighbors[source, 1]
+    ally = state.neighbors[target, OPPOSITE_SLOT[0]]
+    state.owner[:] = -1
+    state.owner[[source, ally]] = 0
+    state.owner[target] = 1
+    state.strength[source] = MAX_STRENGTH
+    state.strength[target] = 10
+    state.edge_pressure[ally, 0] = 11
+    assert field_policy_actions(state, 0, vector=VECTOR, rank_capture=10)[source] != 1
+    assert field_policy_actions(state, 0, vector=VECTOR, rank_coordinated=10)[source] == 1

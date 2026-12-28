@@ -2,9 +2,13 @@
 title: flux Wiki Log
 kind: log
 first_seen: bootstrap
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: active
 ---
+
+## [2026-12-28 | roster 0293 | coordinated capture bonus]
+
+[[v2-champion-lab]] records 4–5 sweeps on 600 boards. Keep `evolve_r1_rank`.
 
 ## [2026-12-27 | roster 0276 | solo capture bonus]
 

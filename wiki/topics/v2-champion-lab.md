@@ -2,7 +2,7 @@
 title: v2 champion lab — autonomous campaign board
 kind: topic
 first_seen: 2026-06-13
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: active
 ---
 
@@ -36,6 +36,31 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
+
+## 2026-12-28 · Does allied pressure help select attacks?
+
+Keep `evolve_r1_rank`. The challenger went 555/564/81 with 4–5 sweeps,
+535 splits and 56 unresolved boards. This measures match outcomes. The
+experiment did not label individual captures to measure prediction accuracy.
+
+On gated enemy attacks, `rank_coordinated` replaces the candidate's current
+edge with its one-slot overflow and adds the other friendly edges already
+aimed at the target. The sum must strictly exceed the defender's strength
+after capped regeneration. Allies may redirect before arrival. The default
+weight is zero and the genome is unchanged.
+
+Use the solo command below with `--coordinated`. On R7 seeds 29300–29331,
+weights 0.05, 0.25 and 1 scored 27/29/8, 26/26/12 and 25/26/13 respectively.
+All swept 2–1. Freeze 0.25 by wins plus half credit for ties. Add
+`--confirm 0.25` for six seats swapping parity, 22% dead rounded to nearest
+cell, retry connectivity, alpha 1, AI every five ticks and 3000 ticks maximum.
+Pairs with any timeout count as unresolved.
+
+| Radius | Seeds | W/L/T | Sweeps bonus–parent | Split | Unresolved |
+|---|---|---|---|---|---|
+| 7 | 300000–300199 | 185/184/31 | 2–1 | 176 | 21 |
+| 12 | 305000–305199 | 189/188/23 | 2–3 | 179 | 16 |
+| 20 | 313000–313199 | 181/192/27 | 0–1 | 180 | 19 |
 
 ## 2026-12-27 · Can this attack capture alone?
 
