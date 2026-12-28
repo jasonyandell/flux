@@ -227,9 +227,32 @@ safe side. The two runs also differ in where they start, so how much each change
 helped is not measured. Earlier Ring 1 runs searched across the same cliffs,
 which may be part of why they did poorly.
 
-Run files are in `python/lab/runs/`. `ms_ring1_from_evolver0_more.json` carries
-the search on to generation 17 (training fitness 0.625 from 0.622, unscored);
-`--resume` keeps its bounds.
+## 2026-12-27 · Ring 1 at generation 17
+
+Keep `evolve_r1_ms`. Continuing the search raised training fitness from 0.622
+to 0.625, but the challenger lost on sweeps on both seeds (2–8 and 4–7).
+That ends the challenge before Todd’s solver evaluation.
+
+We scored `best_vector` from `python/lab/runs/ms_ring1_from_evolver0_more.json`
+with `scripts/evolve_champion.py --ring 1 --resume` in the Python directory.
+The lab’s `hold.sh` and `fresh.sh` use EVAL_WORLD (six players, 22% dead,
+edge alpha 1, base tick budget 3000), 200 boards per radius played both ways.
+A sweep wins both games. An unresolved board has at least one timeout.
+
+| Seed | Opponent | Radius | Wins / losses / timeouts | Sweeps for–against | Split | Unresolved |
+|---|---|---:|---:|---:|---:|---:|
+| 20260613 | `evolve_r1_ms` | 7 | 197 / 190 / 13 | 2–1 | 187 | 10 |
+| 20260613 | `evolve_r1_ms` | 12 | 190 / 201 / 9 | 0–6 | 187 | 7 |
+| 20260613 | `evolve_r1_ms` | 20 | 188 / 188 / 24 | 0–1 | 180 | 19 |
+| 20260613 | `evolve_r0` | 7 | 195 / 182 / 23 | 14–7 | 160 | 19 |
+| 20260613 | `evolve_r0` | 12 | 208 / 183 / 9 | 15–5 | 171 | 9 |
+| 20260613 | `evolve_r0` | 20 | 198 / 181 / 21 | 11–4 | 166 | 19 |
+| 20261227 | `evolve_r1_ms` | 7 | 193 / 198 / 9 | 2–5 | 186 | 7 |
+| 20261227 | `evolve_r1_ms` | 12 | 192 / 196 / 12 | 1–1 | 189 | 9 |
+| 20261227 | `evolve_r1_ms` | 20 | 189 / 189 / 22 | 1–1 | 182 | 16 |
+| 20261227 | `evolve_r0` | 7 | 198 / 179 / 23 | 15–7 | 158 | 20 |
+| 20261227 | `evolve_r0` | 12 | 196 / 182 / 22 | 11–5 | 162 | 22 |
+| 20261227 | `evolve_r0` | 20 | 192 / 183 / 25 | 9–5 | 164 | 22 |
 
 ## 2026-12-27 · Ring 0 trained directly against evolve_r0
 

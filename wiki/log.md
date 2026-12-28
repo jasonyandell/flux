@@ -1796,3 +1796,8 @@ G=4 was the production sweet spot pre-optimizations. G=1 is the current choice w
 frozen vector and two matched suites against each predecessor.
 **Updated:** Ring 1 remains the research player. Ring 2 swept 87–32 against
 Ring 0 across both seeds, one fewer sweep than Ring 1.
+
+## [2026-12-27 | bc61e87 | Ring 1 generation 17 holdouts]
+
+**Touched pages:** [[v2-champion-lab]]
+**Updated:** Generation 17 lost both sweep comparisons with Ring 1 and beat Ring 0 twice.
