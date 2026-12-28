@@ -37,6 +37,40 @@ June's leader. The boards are named by the lab now (`EVAL_WORLD`).
 Raw state lives under `python/lab/` (gitignored, durable on disk); this page
 is the committed, human-readable projection.
 
+## 2026-12-28 · Which newly opened attacks land?
+
+Both forecasts miss many captures and both bonuses rarely change a move.
+On 12 boards, 941 of 35,389 new enemy edges ended in a capture at arrival.
+Solo precision was 316/1,031 (30.7%), recall 316/941 (33.6%). Coordinated
+pressure raised recall to 477/941 (50.7%) at 477/1,700 precision (28.1%).
+
+| Radius | Enemy opens | Solo TP / FP / FN | Coordinated TP / FP / FN | Solo / coordinated action changes | Owned cell decisions |
+|---|---:|---:|---:|---:|---:|
+| 7 | 3,135 | 16 / 38 / 29 | 19 / 67 / 26 | 2 / 23 | 121,779 |
+| 12 | 10,396 | 66 / 225 / 126 | 96 / 379 / 96 | 18 / 69 | 450,618 |
+| 20 | 21,858 | 234 / 452 / 470 | 362 / 777 / 342 | 38 / 131 | 1,021,596 |
+
+The one-slot assumption often fails during a switch. The policy opens
+before clearing. Multiple outgoing slots at emission account for 632/715
+solo and 952/1,223 coordinated false positives, and 420/625 and 293/464
+misses respectively. Another 256 coordinated positives had already changed
+hands before arrival. These are ordered observations, not isolated causal
+effects. Test the pressure split on switches next.
+
+All six seats play `evolve_r1_rank`. Compare each actual cell action
+(including clears and waits) with the same random draws and the frozen
+solo 0.05 or coordinated 0.25 bonus. Only 58 and 223 of 1,593,993 actions
+changed (0.0036% and 0.0140%). These are local alternatives on the parent
+trajectory. Their eventual match outcomes cannot be inferred here.
+
+Count each newly opened enemy edge once, including simultaneous attacks on
+one target. The first tick consumes old pressure and emits the new flow.
+Credit a transition to the attacking seat on the following tick only.
+From `~/code/flux/python` run
+`~/code/mk5-main/scripts/cpu-slot --threads 1 -- env PYTHONPATH=. .venv/bin/python -m scripts.diagnose_capture --boards 4`.
+Four seeds starting at 306000 + 1000 × radius per size, rounded 22% dead,
+snap flow, AI every fifth tick, 3000 ticks maximum.
+
 ## 2026-12-28 · Does allied pressure help select attacks?
 
 Keep `evolve_r1_rank`. The challenger went 555/564/81 with 4–5 sweeps,

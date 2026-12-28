@@ -6,6 +6,11 @@ last_updated: 2026-12-28
 status: active
 ---
 
+## [2026-12-28 | roster 0306 | capture arrivals]
+
+[[v2-champion-lab]] records matched action changes and arrival errors from
+`python/scripts/diagnose_capture.py` on twelve boards.
+
 ## [2026-12-28 | roster 0293 | coordinated capture bonus]
 
 [[v2-champion-lab]] records 4–5 sweeps on 600 boards. Keep `evolve_r1_rank`.
